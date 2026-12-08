@@ -2,17 +2,17 @@
  * Verständliche Erklärungen für Ansagen und Spielergebnisse.
  */
 import { BASE_VALUE, baseValue, evaluateGame, nullValue, type GameEndInput } from './gameValue';
-import type { Declaration, GameType } from './types';
+import type { Declaration, GameType, Suit } from './types';
 
 const SUIT_TITLE = { kreuz: 'Kreuz', pik: 'Pik', herz: 'Herz', karo: 'Karo' } as const;
 
-export function gameTypeName(t: GameType): string {
-  if (t.kind === 'farbe') return SUIT_TITLE[t.trump];
+export function gameTypeName(t: GameType, suitName: (s: Suit) => string = (s) => SUIT_TITLE[s]): string {
+  if (t.kind === 'farbe') return suitName(t.trump);
   return t.kind === 'grand' ? 'Grand' : 'Null';
 }
 
-export function declarationName(d: Declaration): string {
-  let name = gameTypeName(d.type);
+export function declarationName(d: Declaration, suitName?: (s: Suit) => string): string {
+  let name = gameTypeName(d.type, suitName);
   if (d.type.kind === 'null') {
     if (d.ouvert) name += ' ouvert';
     if (d.hand) name += ' Hand';

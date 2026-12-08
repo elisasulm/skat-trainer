@@ -228,7 +228,14 @@ export function valueWith12(type: GameType, twelve: readonly Card[]): number {
  * Wählt nach Skataufnahme (12 Karten) Spielart und Drückkarten.
  * Spiele, die den Reizwert nicht erreichen, werden stark abgewertet.
  */
-export function chooseDiscard(twelve: readonly Card[], bid: number): DiscardChoice {
+export function chooseDiscard(
+  twelve: readonly Card[],
+  bid: number,
+  /** „wert“: höherer Spielwert zählt mit (KI). „sicher“: das sicherste Spiel (Trainer für Einsteiger). */
+  prefer: 'wert' | 'sicher' = 'wert',
+): DiscardChoice {
+  const select = (margin: number, value: number) =>
+    prefer === 'wert' ? selectionScore(margin, value) : margin >= 0 ? 10 + margin + value * 0.01 : margin;
   const types: GameType[] = [
     ...SUITS.map((trump) => ({ kind: 'farbe', trump }) as const),
     { kind: 'grand' },
@@ -243,7 +250,7 @@ export function chooseDiscard(twelve: readonly Card[], bid: number): DiscardChoi
       for (let j = i + 1; j < twelve.length; j++) {
         const pushed = [twelve[i]!, twelve[j]!];
         const rest = twelve.filter((_, k) => k !== i && k !== j);
-        const score = selectionScore(scoreAfterDiscard(rest, pushed, type), value) - (overbid ? 50 : 0);
+        const score = select(scoreAfterDiscard(rest, pushed, type), value) - (overbid ? 50 : 0);
         if (!best || score > best.score) best = { type, discard: [pushed[0]!, pushed[1]!], score, overbid };
       }
     }

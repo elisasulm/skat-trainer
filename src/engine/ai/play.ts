@@ -32,6 +32,42 @@ export interface PlayContext {
   hands?: readonly (readonly Card[])[];
 }
 
+/**
+ * Grund für eine Kartenwahl. Der Trainer (engine/coach) macht daraus eine Erklärung.
+ */
+export type PlayReason =
+  | 'einzige-karte'
+  | 'trumpf-ziehen-sicher'
+  | 'trumpf-ziehen-locken'
+  | 'trumpf-ziehen'
+  | 'ass-abziehen'
+  | 'trumpf-hoch-sicher'
+  | 'lange-farbe-klein'
+  | 'niedrig-ausspielen'
+  | 'gegner-ass-abziehen'
+  | 'kurzer-weg-lange-farbe'
+  | 'langer-weg-kurze-farbe'
+  | 'schmieren'
+  | 'stich-sicher'
+  | 'stich-hoch'
+  | 'abwerfen'
+  | 'null-unten-bleiben'
+  | 'null-muss-drueber'
+  | 'null-niedrig-ausspielen'
+  | 'null-gegner-drunter'
+  | 'null-gegner-niedrig'
+  | 'ramsch-niedrig'
+  | 'ramsch-drunter'
+  | 'ramsch-hoch-letzter'
+  | 'ramsch-billig';
+
+export interface PlayDecision {
+  card: Card;
+  reason: PlayReason;
+}
+
+const d = (card: Card, reason: PlayReason): PlayDecision => ({ card, reason });
+
 const byLow = (type: GameType) => (a: Card, b: Card) => strength(a, type) - strength(b, type);
 const lowest = (list: readonly Card[], type: GameType) => [...list].sort(byLow(type))[0]!;
 const highest = (list: readonly Card[], type: GameType) => [...list].sort(byLow(type)).at(-1)!;
@@ -95,8 +131,13 @@ function canBeBeaten(ctx: PlayContext, trick: readonly Card[], after: readonly S
 }
 
 export function choosePlayAdvanced(ctx: PlayContext): Card {
+  return decidePlay(ctx).card;
+}
+
+/** Kartenwahl mit Begründung. */
+export function decidePlay(ctx: PlayContext): PlayDecision {
   const { view, type, legal } = ctx;
-  if (legal.length === 1) return legal[0]!;
+  if (legal.length === 1) return d(legal[0]!, 'einzige-karte');
   if (view.ramsch) return playRamsch(ctx);
   if (type.kind === 'null') return view.declarer === view.seat ? playNullDeclarer(ctx) : playNullDefender(ctx);
   return view.declarer === view.seat ? playDeclarer(ctx) : playDefender(ctx);
@@ -106,7 +147,7 @@ export function choosePlayAdvanced(ctx: PlayContext): Card {
 // Farb- und Grandspiel
 // ---------------------------------------------------------------------------
 
-function playDeclarer(ctx: PlayContext): Card {
+function playDeclarer(ctx: PlayContext): PlayDecision {
   const { view, type, legal, k } = ctx;
   const trick = view.currentTrick.cards;
   const trumps = legal.filter((c) => effectiveSuit(c, type) === 'trumpf');
@@ -118,29 +159,29 @@ function playDeclarer(ctx: PlayContext): Card {
       : k.trumpsOutstanding.length;
     if (outstanding > 0 && trumps.length > 0 && trumps.length >= outstanding) {
       const top = highest(trumps, type);
-      if (!canBeBeaten(ctx, [top], seatsAfterMe(view))) return top;
+      if (!canBeBeaten(ctx, [top], seatsAfterMe(view))) return d(top, 'trumpf-ziehen-sicher');
       // Hohen Trumpf der Gegner herauslocken: kleinen Trumpf spielen
-      return trumps.length >= 3 ? lowest(trumps, type) : top;
+      return trumps.length >= 3 ? d(lowest(trumps, type), 'trumpf-ziehen-locken') : d(top, 'trumpf-ziehen');
     }
     // 2. Sichere Stiche in Nebenfarben abziehen
     const sideWinners = legal.filter(
       (c) => effectiveSuit(c, type) !== 'trumpf' && !canBeBeaten(ctx, [c], seatsAfterMe(view)),
     );
-    if (sideWinners.length > 0) return richest(sideWinners, type);
+    if (sideWinners.length > 0) return d(richest(sideWinners, type), 'ass-abziehen');
     // 3. Hohen Trumpf, falls er sicher steht
     if (trumps.length > 0) {
       const top = highest(trumps, type);
-      if (!canBeBeaten(ctx, [top], seatsAfterMe(view))) return top;
+      if (!canBeBeaten(ctx, [top], seatsAfterMe(view))) return d(top, 'trumpf-hoch-sicher');
     }
     // 4. Kleine Karte aus der längsten Nebenfarbe
     const side = legal.filter((c) => effectiveSuit(c, type) !== 'trumpf');
-    if (side.length > 0) return lowFromLongestSuit(side, type);
-    return lowest(legal, type);
+    if (side.length > 0) return d(lowFromLongestSuit(side, type), 'lange-farbe-klein');
+    return d(lowest(legal, type), 'niedrig-ausspielen');
   }
   return followGeneric(ctx, (seat) => seat === view.seat);
 }
 
-function playDefender(ctx: PlayContext): Card {
+function playDefender(ctx: PlayContext): PlayDecision {
   const { view, type, legal, k } = ctx;
   const trick = view.currentTrick.cards;
   const declarer = view.declarer!;
@@ -155,7 +196,7 @@ function playDefender(ctx: PlayContext): Card {
         !k.voids[declarer].has(effectiveSuit(c, type)) &&
         !canBeBeaten(ctx, [c], [declarer]),
     );
-    if (cashable.length > 0) return richest(cashable, type);
+    if (cashable.length > 0) return d(richest(cashable, type), 'gegner-ass-abziehen');
     // Kurzer Weg (Alleinspieler direkt nach mir): lange Farbe. Langer Weg: kurze Farbe.
     const declarerNext = ((view.seat + 1) % 3) === declarer;
     const bySuit = groupBySuit(pool, type);
@@ -164,7 +205,7 @@ function playDefender(ctx: PlayContext): Card {
     );
     const chosen = suits[0]![1];
     // Aus der gewählten Farbe: nie eine blanke Zehn anspielen, sonst klein
-    return cheapest(chosen, type);
+    return d(cheapest(chosen, type), declarerNext ? 'kurzer-weg-lange-farbe' : 'langer-weg-kurze-farbe');
   }
 
   return followGeneric(ctx, (seat) => seat !== declarer);
@@ -173,7 +214,7 @@ function playDefender(ctx: PlayContext): Card {
 /**
  * Nachspielen im Farb-/Grandspiel. `isFriend` sagt, ob ein Sitz zur eigenen Partei gehört.
  */
-function followGeneric(ctx: PlayContext, isFriend: (s: Seat) => boolean): Card {
+function followGeneric(ctx: PlayContext, isFriend: (s: Seat) => boolean): PlayDecision {
   const { view, type, legal } = ctx;
   const trick = view.currentTrick.cards;
   const after = seatsAfterMe(view);
@@ -186,7 +227,7 @@ function followGeneric(ctx: PlayContext, isFriend: (s: Seat) => boolean): Card {
   // Partner hält den Stich und kann nicht mehr überstochen werden → schmieren
   if (friendWinning && (enemiesAfter.length === 0 || !canBeBeaten(ctx, trick, enemiesAfter))) {
     const nonTrump = legal.filter((c) => effectiveSuit(c, type) !== 'trumpf');
-    return richest(nonTrump.length > 0 ? nonTrump : legal, type);
+    return d(richest(nonTrump.length > 0 ? nonTrump : legal, type), 'schmieren');
   }
 
   const winning = legal.filter((c) => wouldWin(trick, c, type));
@@ -195,19 +236,20 @@ function followGeneric(ctx: PlayContext, isFriend: (s: Seat) => boolean): Card {
     const safe = winning.filter((c) => !canBeBeaten(ctx, [...trick, c], enemiesAfter));
     if (safe.length > 0) {
       // Billig gewinnen, aber Augen mitnehmen: lieber die Zehn als das Ass, wenn beide sicher
-      return [...safe].sort(
+      const best = [...safe].sort(
         (a, b) =>
           (effectiveSuit(a, type) === 'trumpf' ? 1 : 0) - (effectiveSuit(b, type) === 'trumpf' ? 1 : 0) ||
           (trickPoints > 0 ? cardPoints(b) - cardPoints(a) : cardPoints(a) - cardPoints(b)) ||
           strength(a, type) - strength(b, type),
       )[0]!;
+      return d(best, 'stich-sicher');
     }
     // Nicht sicher: bei wertvollem Stich trotzdem hoch einsteigen
-    if (trickPoints >= 10) return highest(winning, type);
+    if (trickPoints >= 10) return d(highest(winning, type), 'stich-hoch');
   }
   // Kein Gewinn möglich oder nicht sinnvoll: wenig Augen abgeben, Trümpfe schonen
   const nonTrump = legal.filter((c) => effectiveSuit(c, type) !== 'trumpf');
-  return cheapest(nonTrump.length > 0 ? nonTrump : legal, type);
+  return d(cheapest(nonTrump.length > 0 ? nonTrump : legal, type), 'abwerfen');
 }
 
 function groupBySuit(list: readonly Card[], type: GameType): Map<string, Card[]> {
@@ -228,48 +270,48 @@ function lowFromLongestSuit(list: readonly Card[], type: GameType): Card {
 // Nullspiel
 // ---------------------------------------------------------------------------
 
-function playNullDeclarer(ctx: PlayContext): Card {
+function playNullDeclarer(ctx: PlayContext): PlayDecision {
   const { view, type, legal } = ctx;
   const trick = view.currentTrick.cards;
-  if (trick.length === 0) return lowest(legal, type);
+  if (trick.length === 0) return d(lowest(legal, type), 'null-niedrig-ausspielen');
   // Höchste Karte, die unter dem aktuellen Stich bleibt
   const under = legal.filter((c) => !wouldWin(trick, c, type));
-  if (under.length > 0) return highest(under, type);
-  return highest(legal, type);
+  if (under.length > 0) return d(highest(under, type), 'null-unten-bleiben');
+  return d(highest(legal, type), 'null-muss-drueber');
 }
 
-function playNullDefender(ctx: PlayContext): Card {
+function playNullDefender(ctx: PlayContext): PlayDecision {
   const { view, type, legal } = ctx;
   const trick = view.currentTrick.cards;
   const declarer = view.declarer!;
-  if (trick.length === 0) return lowest(legal, type);
+  if (trick.length === 0) return d(lowest(legal, type), 'null-gegner-niedrig');
   const winnerSeat = currentWinnerSeat(view, type)!;
   const declarerPlayed = trick.length > ((declarer - view.currentTrick.leader + 3) % 3);
   if (declarerPlayed) {
     // Alleinspieler liegt vorn: drunter bleiben, damit er den Stich behält
     if (winnerSeat === declarer) {
       const under = legal.filter((c) => !wouldWin(trick, c, type));
-      if (under.length > 0) return highest(under, type);
+      if (under.length > 0) return d(highest(under, type), 'null-gegner-drunter');
     }
-    return lowest(legal, type);
+    return d(lowest(legal, type), 'null-gegner-niedrig');
   }
   // Alleinspieler kommt noch: niedrig spielen, damit er drüber muss
-  return lowest(legal, type);
+  return d(lowest(legal, type), 'null-gegner-niedrig');
 }
 
 // ---------------------------------------------------------------------------
 // Ramsch
 // ---------------------------------------------------------------------------
 
-function playRamsch(ctx: PlayContext): Card {
+function playRamsch(ctx: PlayContext): PlayDecision {
   const { view, type, legal } = ctx;
   const trick = view.currentTrick.cards;
-  if (trick.length === 0) return lowest(legal, type);
+  if (trick.length === 0) return d(lowest(legal, type), 'ramsch-niedrig');
   const under = legal.filter((c) => !wouldWin(trick, c, type));
-  if (under.length > 0) return richest(under, type); // Augen loswerden, ohne zu stechen
+  if (under.length > 0) return d(richest(under, type), 'ramsch-drunter'); // Augen loswerden, ohne zu stechen
   // Muss stechen: als Letzter mit der höchsten Karte (sie wird man sonst später nicht los)
-  if (trick.length === 2) return highest(legal, type);
-  return cheapest(legal, type);
+  if (trick.length === 2) return d(highest(legal, type), 'ramsch-hoch-letzter');
+  return d(cheapest(legal, type), 'ramsch-billig');
 }
 
 // ---------------------------------------------------------------------------

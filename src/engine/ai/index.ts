@@ -117,6 +117,18 @@ function chooseDiscardAction(view: PlayerView, legal: readonly GameAction[]): Ga
 function chooseDeclaration(view: PlayerView, legal: readonly GameAction[]): GameAction {
   const pushed = view.pushed ?? [];
   const bid = view.bid ?? 18;
+  // Passen die gedrückten Karten zum Plan aus chooseDiscard, bleibt es bei der geplanten Spielart.
+  const plan = chooseDiscard([...view.hand, ...pushed], bid);
+  if (pushed.length === 2 && plan.discard.every((d) => pushed.some((p) => sameCard(p, d)))) {
+    const planned = legal.find(
+      (a) =>
+        a.type === 'ansagen' &&
+        sameType(a.declaration.type, plan.type) &&
+        !a.declaration.ouvert &&
+        !a.declaration.schneiderAngesagt,
+    );
+    if (planned) return planned;
+  }
   let best: { a: GameAction; score: number } | undefined;
   for (const a of legal) {
     if (a.type !== 'ansagen') continue;
