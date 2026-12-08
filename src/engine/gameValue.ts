@@ -61,7 +61,8 @@ export function declaration(
   type: GameType,
   opts: Partial<Omit<Declaration, 'type'>> = {},
 ): Declaration {
-  let { hand = false, ouvert = false, schneiderAngesagt = false, schwarzAngesagt = false } = opts;
+  const ouvert = opts.ouvert ?? false;
+  let { hand = false, schneiderAngesagt = false, schwarzAngesagt = false } = opts;
   if (type.kind !== 'null') {
     if (ouvert) schwarzAngesagt = true;
     if (schwarzAngesagt) schneiderAngesagt = true;
