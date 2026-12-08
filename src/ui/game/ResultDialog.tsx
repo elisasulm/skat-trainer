@@ -115,7 +115,9 @@ export function ResultDialog({ game, entry, names, deck, finished, onNext, onSho
             </button>
           )}
         </div>
-        {finished && <p className="note">Die Liste ist zu Ende. In der Spielliste siehst du die Auswertung.</p>}
+        {finished && (
+          <p className="note">Die Liste ist zu Ende. In der Spielliste siehst du die Auswertung.</p>
+        )}
       </div>
     </div>
   );

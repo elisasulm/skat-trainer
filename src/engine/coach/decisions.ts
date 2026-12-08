@@ -37,7 +37,8 @@ export function valueExplanation(hand: readonly Card[], type: GameType, naming: 
     .slice(0, sp.count)
     .map((c) => naming.card(c));
   const list = top.length > 1 ? `${top.slice(0, -1).join(', ')} und ${top.at(-1)}` : top[0];
-  const what = sp.count === 1 ? `den obersten Trumpf (${list})` : `die obersten ${sp.count} Trümpfe (${list})`;
+  const what =
+    sp.count === 1 ? `den obersten Trumpf (${list})` : `die obersten ${sp.count} Trümpfe (${list})`;
   const spitz = sp.mit
     ? `Du hast ${what}, das heißt „mit ${sp.count}“.`
     : `Dir ${sp.count === 1 ? `fehlt der oberste Trumpf (${list})` : `fehlen ${what}`}, das heißt „ohne ${sp.count}“.`;
@@ -73,9 +74,11 @@ function coachBidPlan(hand: readonly Card[]): BidPlan {
   for (const e of evaluateHand(hand)) {
     if (!e.playable) continue;
     const isHand = e.type.kind !== 'null' && e.strength >= e.threshold + HAND_MARGIN;
-    const value = e.type.kind === 'null' ? NULL_VALUE.null : e.value + (isHand ? baseValue(e.type) : 0);
+    const value =
+      e.type.kind === 'null' ? NULL_VALUE.null : e.value + (isHand ? baseValue(e.type) : 0);
     const entry = { e, value, hand: isHand };
-    if (!plan.safe || e.strength - e.threshold > plan.safe.e.strength - plan.safe.e.threshold) plan.safe = entry;
+    if (!plan.safe || e.strength - e.threshold > plan.safe.e.strength - plan.safe.e.threshold)
+      plan.safe = entry;
     if (value > plan.max) {
       plan.max = value;
       plan.top = entry;
@@ -84,27 +87,45 @@ function coachBidPlan(hand: readonly Card[]): BidPlan {
   return plan;
 }
 
-const findAction = (legal: readonly GameAction[], pred: (a: GameAction) => boolean) => legal.find(pred);
+const findAction = (legal: readonly GameAction[], pred: (a: GameAction) => boolean) =>
+  legal.find(pred);
 
-export function bidTip(view: PlayerView, legal: readonly GameAction[], names: Names, naming: Naming): Tip {
+export function bidTip(
+  view: PlayerView,
+  legal: readonly GameAction[],
+  names: Names,
+  naming: Naming,
+): Tip {
   const turn = whoseTurn(view.bidding)!;
   const plan = coachBidPlan(view.hand);
   const max = plan.max;
   const pass = findAction(legal, (a) => a.type === 'reizen' && a.bid.type === 'passen');
   const needed = turn.role === 'sagen' ? turn.minimum : turn.value;
   const other = turn.role === 'hoeren' ? names[view.bidding.asker] : names[view.bidding.answerer];
-  const terms = ['Reizen'];
+  const terms = ['Reizen', 'Spitzen'];
 
   if (max === 0 || needed > max) {
     const why: string[] = [];
     if (max === 0) {
-      why.push('Für ein eigenes Spiel ist dein Blatt zu schwach: Dir fehlen Buben, Trümpfe oder Asse.');
+      why.push(
+        'Für ein eigenes Spiel ist dein Blatt zu schwach: Dir fehlen Buben, Trümpfe oder Asse.',
+      );
     } else {
-      why.push(`Dein Blatt ist etwa ${max} wert. ${needed} wäre zu viel, dann würdest du dich überreizen.`);
+      why.push(
+        `Dein Blatt ist etwa ${max} wert. ${needed} wäre zu viel, dann würdest du dich überreizen.`,
+      );
       terms.push('Überreizen');
     }
-    why.push('Wenn du passt, bist du Gegenspieler. Dann spielst du zusammen mit dem anderen Gegenspieler gegen den Alleinspieler, und ihr braucht gemeinsam 60 Augen.');
-    terms.push('Gegenspieler');
+    if (view.bidding.stage === 'vorhand18') {
+      why.push(
+        'Die anderen haben schon gepasst. Passt du auch, wird „eingepasst“: Niemand spielt, und es wird neu gegeben. Das kostet dich nichts.',
+      );
+    } else {
+      why.push(
+        'Wenn du passt, bist du Gegenspieler. Dann spielst du zusammen mit dem anderen Gegenspieler gegen den Alleinspieler, und ihr braucht gemeinsam 60 Augen.',
+      );
+      terms.push('Gegenspieler');
+    }
     return { headline: 'Pass lieber.', why, action: pass, terms };
   }
 
@@ -112,23 +133,33 @@ export function bidTip(view: PlayerView, legal: readonly GameAction[], names: Na
   const game = plan.safe!;
   if (game.e.type.kind !== 'null') {
     const trumps = view.hand.filter((c) => isTrump(c, game.e.type)).length;
-    why.push(`Dein Blatt eignet sich für ${gameTypeName(game.e.type, naming.suit)}: Du hättest ${trumps} Trümpfe.`);
+    why.push(
+      `Dein Blatt eignet sich für ${gameTypeName(game.e.type, naming.suit)}: Du hättest ${trumps} Trümpfe.`,
+    );
     why.push(valueExplanation(view.hand, game.e.type, naming));
     if (game.hand) {
-      why.push(`Dein Blatt ist so stark, dass auch ein Handspiel ohne Skat geht. Das ist eine Stufe mehr: ${game.value}.`);
+      why.push(
+        `Dein Blatt ist so stark, dass auch ein Handspiel ohne Skat geht. Das ist eine Stufe mehr: ${game.value}.`,
+      );
     }
   } else {
-    why.push(`Dein Blatt eignet sich für ein Null: Du hast fast nur niedrige Karten. ${valueExplanation(view.hand, game.e.type, naming)}`);
+    why.push(
+      `Dein Blatt eignet sich für ein Null: Du hast fast nur niedrige Karten. ${valueExplanation(view.hand, game.e.type, naming)}`,
+    );
   }
   if (plan.top && plan.top !== game) {
-    why.push(`Notfalls ginge auch ${gameTypeName(plan.top.e.type, naming.suit)}${plan.top.hand ? ' Hand' : ''} bis ${max}. Das ist aber riskanter.`);
+    why.push(
+      `Notfalls ginge auch ${gameTypeName(plan.top.e.type, naming.suit)}${plan.top.hand ? ' Hand' : ''} bis ${max}. Das ist aber riskanter.`,
+    );
   } else {
     why.push(`Bis ${max} kannst du mitgehen.`);
   }
   if (turn.role === 'sagen') {
     const say = findAction(legal, (a) => a.type === 'reizen' && a.bid.type === 'sagen');
     if (view.bidding.stage !== 'vorhand18') {
-      why.push(`Sag immer nur den nächsten Reizwert. So verrätst du ${other} nicht, wie gut dein Blatt ist.`);
+      why.push(
+        `Sag immer nur den nächsten Reizwert. So verrätst du ${other} nicht, wie gut dein Blatt ist.`,
+      );
     } else {
       why.push('Alle anderen haben gepasst. Mit 18 wirst du Alleinspieler.');
     }
@@ -143,7 +174,11 @@ export function handTip(view: PlayerView, legal: readonly GameAction[], naming: 
   const bid = view.bid ?? 18;
   const best = bestGame(view.hand);
   const terms = ['Skat', 'Hand', 'Drücken'];
-  if (best.type.kind !== 'null' && best.strength >= best.threshold + HAND_MARGIN && best.value + baseValue(best.type) >= bid) {
+  if (
+    best.type.kind !== 'null' &&
+    best.strength >= best.threshold + HAND_MARGIN &&
+    best.value + baseValue(best.type) >= bid
+  ) {
     const hand = findAction(
       legal,
       (a) =>
@@ -182,22 +217,30 @@ export function discardTip(view: PlayerView, legal: readonly GameAction[], namin
   const [a, b] = choice.discard;
   const action = findAction(
     legal,
-    (x) => x.type === 'druecken' && x.cards.every((c) => choice.discard.some((d) => sameCard(c, d))),
+    (x) =>
+      x.type === 'druecken' && x.cards.every((c) => choice.discard.some((d) => sameCard(c, d))),
   );
   const rest = view.hand.filter((c) => !choice.discard.some((d) => sameCard(c, d)));
   const why: string[] = [`Du planst ${gameTypeName(choice.type, naming.suit)}.`];
   if (choice.type.kind === 'null') {
-    why.push('Beim Null drückst du die Karten, mit denen du am ehesten einen Stich bekommen würdest.');
+    why.push(
+      'Beim Null drückst du die Karten, mit denen du am ehesten einen Stich bekommen würdest.',
+    );
   } else {
     const pts = sumPoints(choice.discard);
-    if (pts > 0) why.push(`Die gedrückten Karten bringen dir sicher ${pts} Augen, denn der Skat zählt am Ende für dich.`);
+    if (pts > 0)
+      why.push(
+        `Die gedrückten Karten bringen dir sicher ${pts} Augen, denn der Skat zählt am Ende für dich.`,
+      );
     const voids = SUITS.filter(
       (s) =>
         choice.discard.some((c) => c.suit === s && !isTrump(c, choice.type)) &&
         !rest.some((c) => c.suit === s && !isTrump(c, choice.type)),
     );
     for (const s of voids) {
-      why.push(`Danach hast du keine ${naming.suit(s)}-Karten mehr. Wird ${naming.suit(s)} gespielt, darfst du mit Trumpf stechen.`);
+      why.push(
+        `Danach hast du keine ${naming.suit(s)}-Karten mehr. Wird ${naming.suit(s)} gespielt, darfst du mit Trumpf stechen.`,
+      );
     }
     why.push('Drück keine Trümpfe: Die brauchst du zum Stechen.');
   }
@@ -210,7 +253,11 @@ export function discardTip(view: PlayerView, legal: readonly GameAction[], namin
   };
 }
 
-export function declarationTip(view: PlayerView, legal: readonly GameAction[], naming: Naming): Tip {
+export function declarationTip(
+  view: PlayerView,
+  legal: readonly GameAction[],
+  naming: Naming,
+): Tip {
   const twelve = [...view.hand, ...(view.pushed ?? [])];
   // Hast du wie empfohlen gedrückt, bleibt es beim geplanten (sicheren) Spiel.
   const plan = chooseDiscard(twelve, view.bid ?? 18, 'sicher');
@@ -238,13 +285,21 @@ export function declarationTip(view: PlayerView, legal: readonly GameAction[], n
     if (JSON.stringify(longest.t) !== JSON.stringify(d.type) && longest.n > trumps) {
       const v = (spitzen(twelve, longest.t).count + 1) * baseValue(longest.t);
       if (v < bid) {
-        why.push(`${gameTypeName(longest.t, naming.suit)} hätte mehr Trümpfe, wäre aber nur ${v} wert. Das ist weniger als dein Reizwert ${bid}, du hättest dich überreizt.`);
+        why.push(
+          `${gameTypeName(longest.t, naming.suit)} hätte mehr Trümpfe, wäre aber nur ${v} wert. Das ist weniger als dein Reizwert ${bid}, du hättest dich überreizt.`,
+        );
       }
     }
     why.push(valueExplanation(twelve, d.type, naming));
   }
-  if (view.bid) why.push(`Der Spielwert muss mindestens so hoch sein wie dein Reizwert ${view.bid}.`);
-  return { headline: `Sag ${declarationName(d, naming.suit)} an.`, why, action, terms: ['Trumpf', 'Spielwert'] };
+  if (view.bid)
+    why.push(`Der Spielwert muss mindestens so hoch sein wie dein Reizwert ${view.bid}.`);
+  return {
+    headline: `Sag ${declarationName(d, naming.suit)} an.`,
+    why,
+    action,
+    terms: ['Trumpf', 'Spielwert'],
+  };
 }
 
 export function kontraTip(view: PlayerView, legal: readonly GameAction[], names: Names): Tip {

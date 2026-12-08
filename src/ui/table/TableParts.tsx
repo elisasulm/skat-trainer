@@ -112,10 +112,12 @@ interface HandProps {
   selected?: readonly Card[];
   /** Karten, die gerade neu dazugekommen sind (Skat). */
   fresh?: readonly Card[];
+  /** Vom Trainer empfohlene Karten (leuchten). */
+  hint?: readonly Card[];
   onPick?: (c: Card) => void;
 }
 
-export function Hand({ cards, deck, type, playable, selected = [], fresh = [], onPick }: HandProps) {
+export function Hand({ cards, deck, type, playable, selected = [], fresh = [], hint = [], onPick }: HandProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const sorted = displaySort(cards, type);
   const cardW = Math.min(104, Math.max(58, width / 5.4));
@@ -129,6 +131,7 @@ export function Hand({ cards, deck, type, playable, selected = [], fresh = [], o
           const canPlay = playable ? containsCard(playable, c) : false;
           const isSel = selected.some((s) => sameCard(s, c));
           const isFresh = fresh.some((s) => sameCard(s, c));
+          const isHint = hint.some((s) => sameCard(s, c));
           const mid = (n - 1) / 2;
           const tilt = (i - mid) * (n > 10 ? 1.1 : 1.5);
           const lift = Math.abs(i - mid) ** 2 * 0.45 - mid * mid * 0.45; // Bogen nach oben, Randkarten bleiben sichtbar
@@ -136,7 +139,7 @@ export function Hand({ cards, deck, type, playable, selected = [], fresh = [], o
             <button
               key={cardKey(c)}
               type="button"
-              className={`hand-card ${canPlay ? 'can-play' : ''} ${playable && !canPlay ? 'dimmed' : ''} ${isSel ? 'selected' : ''} ${isFresh ? 'fresh' : ''}`}
+              className={`hand-card ${canPlay ? 'can-play' : ''} ${playable && !canPlay ? 'dimmed' : ''} ${isSel ? 'selected' : ''} ${isFresh ? 'fresh' : ''} ${isHint ? 'hinted' : ''}`}
               style={{
                 left: i * step,
                 width: cardW,

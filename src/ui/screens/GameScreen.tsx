@@ -6,6 +6,8 @@ import { currentActor, gameTypeOf, type GameAction } from '../../engine/game';
 import { totals } from '../../engine/sheet';
 import type { Card, Seat } from '../../engine/types';
 import { ActionPanel } from '../game/ActionPanel';
+import { CoachPanel } from '../game/CoachPanel';
+import { useCoach } from '../game/useCoach';
 import { ResultDialog } from '../game/ResultDialog';
 import type { SkatGame } from '../game/useSkatGame';
 import type { Settings } from '../settings';
@@ -28,6 +30,12 @@ export function GameScreen({ g, settings, onMenu }: Props) {
   const type = gameTypeOf(game);
   const names: [string, string, string] = [settings.playerName, opponents[0].name, opponents[1].name];
   const actor = currentActor(game);
+  const coach = useCoach(g, settings);
+  const hint = coach.tip && (game.phase === 'spiel' || game.phase === 'druecken') ? coach.tip.cards : undefined;
+  const applyTip = (a: GameAction) => {
+    if (a.type === 'druecken') setSelected([...a.cards]);
+    else g.act(a);
+  };
 
   // Sprechblasen: letzte Reizaktion je Sitz, später Kontra/Re
   const bubbles: Record<Seat, string | null> = { 0: null, 1: null, 2: null };
@@ -66,11 +74,11 @@ export function GameScreen({ g, settings, onMenu }: Props) {
     if (game.declarer === undefined) return '';
     const who = game.declarer === 0 ? 'Du spielst' : `${names[game.declarer]} spielt`;
     if (!game.declaration) return `${who} für ${game.bid}.`;
-    return `${who} ${declarationName(game.declaration)} (gereizt ${game.bid}).`;
+    return `${who} ${declarationName(game.declaration, coach.naming.suit)} (gereizt ${game.bid}).`;
   })();
 
   return (
-    <div className={`game-screen ${settings.ruhigerTisch ? 'calm' : ''}`}>
+    <div className={`game-screen ${settings.ruhigerTisch ? 'calm' : ''} ${coach.mode !== 'aus' ? 'with-coach' : ''}`}>
       <Marble calm={settings.ruhigerTisch} />
       {!settings.ruhigerTisch && <DecorLayer />}
 
@@ -140,6 +148,8 @@ export function GameScreen({ g, settings, onMenu }: Props) {
         {showLast && <p className="status small">Letzter Stich. Tippen zum Schließen.</p>}
       </main>
 
+      <CoachPanel coach={coach} onApply={g.myActions.length > 0 ? applyTip : undefined} />
+
       <section className="bottom">
         <div className="me-line">
           <span className="pos">
@@ -157,7 +167,7 @@ export function GameScreen({ g, settings, onMenu }: Props) {
           selected={selected}
           clearSelection={() => setSelected([])}
         />
-        <Hand cards={game.hands[0]!} deck={deck} type={type} playable={playable} selected={selected} fresh={fresh} onPick={pick} />
+        <Hand cards={game.hands[0]!} deck={deck} type={type} playable={playable} selected={selected} fresh={fresh} hint={hint} onPick={pick} />
       </section>
 
       {g.recorded && !g.shownTrick && lastEntry && !showSheet && (

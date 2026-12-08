@@ -16,7 +16,7 @@ import { useSkatGame } from './game/useSkatGame';
 import { GameScreen } from './screens/GameScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StartScreen } from './screens/StartScreen';
-import { DEFAULT_SETTINGS, type Settings } from './settings';
+import { DEFAULT_SETTINGS, tempoFor, type Settings } from './settings';
 
 type Screen = 'start' | 'spiel' | 'einstellungen';
 
@@ -108,6 +108,6 @@ export function App() {
 }
 
 function RunningGame({ running, settings, onMenu }: { running: Running; settings: Settings; onMenu: () => void }) {
-  const g = useSkatGame(running.stored, running.resume, settings.tempo);
+  const g = useSkatGame(running.stored, running.resume, tempoFor(settings.tempo, settings.lernmodus));
   return <GameScreen g={g} settings={settings} onMenu={onMenu} />;
 }

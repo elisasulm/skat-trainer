@@ -18,7 +18,7 @@ import { dealerFor, isBockGame, isFinished, recordGame } from '../../engine/shee
 import type { Trick } from '../../engine/types';
 import { addGameRecord, saveCurrent, saveSheet, type StoredSheet } from '../../storage/db';
 import { personaById, type Persona } from '../personas';
-import { TEMPO_MS, type Tempo } from '../settings';
+
 import { askAi } from './aiClient';
 
 interface Snapshot {
@@ -45,6 +45,9 @@ export interface SkatGame {
   nextGame: () => void;
   /** Für den Hinweis-Modus und Tests: alle erlaubten Aktionen von dir. */
   myActions: GameAction[];
+  /** Start und Aktionen des laufenden Spiels (für den Verlauf im Lernmodus). */
+  start: CreateGameOptions;
+  actions: GameAction[];
 }
 
 function replay(start: CreateGameOptions, actions: readonly GameAction[]): GameState {
@@ -54,7 +57,7 @@ function replay(start: CreateGameOptions, actions: readonly GameAction[]): GameS
 export function useSkatGame(
   initial: StoredSheet,
   resume: { start: CreateGameOptions; actions: GameAction[] } | null,
-  tempo: Tempo,
+  ms: { move: number; trick: number },
 ): SkatGame {
   const [stored, setStored] = useState<StoredSheet>(initial);
   const [start, setStart] = useState<CreateGameOptions>(
@@ -77,8 +80,10 @@ export function useSkatGame(
   const storedRef = useRef(stored);
   const startRef = useRef(start);
 
-  const opponents: [Persona, Persona] = [personaById(stored.opponents[0]), personaById(stored.opponents[1])];
-  const ms = TEMPO_MS[tempo];
+  const opponents: [Persona, Persona] = [
+    personaById(stored.opponents[0]),
+    personaById(stored.opponents[1]),
+  ];
 
   /** Abrechnung: Spiel in die Liste eintragen und alles speichern. */
   const settle = useCallback((end: GameState, endActions: GameAction[]) => {
@@ -101,18 +106,21 @@ export function useSkatGame(
   }, []);
 
   /** Wendet eine Aktion an und zeigt einen gerade fertigen Stich an. */
-  const apply = useCallback((a: GameAction, fromUser: boolean) => {
-    const before = gameRef.current;
-    const after = applyAction(before, a);
-    if (fromUser) setHistory((h) => [...h, { game: before, actions: actionsRef.current }]);
-    const nextActions = [...actionsRef.current, a];
-    actionsRef.current = nextActions;
-    setActions(nextActions);
-    gameRef.current = after;
-    setGame(after);
-    if (after.tricks.length > before.tricks.length) setShownTrick(after.tricks.at(-1)!);
-    if (after.phase === 'ende') settle(after, nextActions);
-  }, [settle]);
+  const apply = useCallback(
+    (a: GameAction, fromUser: boolean) => {
+      const before = gameRef.current;
+      const after = applyAction(before, a);
+      if (fromUser) setHistory((h) => [...h, { game: before, actions: actionsRef.current }]);
+      const nextActions = [...actionsRef.current, a];
+      actionsRef.current = nextActions;
+      setActions(nextActions);
+      gameRef.current = after;
+      setGame(after);
+      if (after.tricks.length > before.tricks.length) setShownTrick(after.tricks.at(-1)!);
+      if (after.phase === 'ende') settle(after, nextActions);
+    },
+    [settle],
+  );
 
   // Laufendes Spiel sichern, damit es nach einem Neuladen weitergeht.
   useEffect(() => {
@@ -135,7 +143,13 @@ export function useSkatGame(
     const persona = opponents[actor - 1]!;
     const timer = setTimeout(async () => {
       setThinking(true);
-      const action = await askAi(playerView(game, actor), legalActions(game), persona.level, persona.style, randomSeed());
+      const action = await askAi(
+        playerView(game, actor),
+        legalActions(game),
+        persona.level,
+        persona.style,
+        randomSeed(),
+      );
       setThinking(false);
       if (!cancelled && gameRef.current === game) apply(action, false);
     }, ms.move);
@@ -148,7 +162,11 @@ export function useSkatGame(
   }, [game, shownTrick, ms.move, apply]);
 
   const nextGame = useCallback(() => {
-    const s: CreateGameOptions = { dealer: dealerFor(stored.sheet), rules: stored.sheet.rules, seed: randomSeed() };
+    const s: CreateGameOptions = {
+      dealer: dealerFor(stored.sheet),
+      rules: stored.sheet.rules,
+      seed: randomSeed(),
+    };
     const g = createGame(s);
     startRef.current = s;
     setStart(s);
@@ -189,5 +207,7 @@ export function useSkatGame(
     dismissTrick: () => setShownTrick(null),
     nextGame,
     myActions: myTurn ? legalActions(game) : [],
+    start,
+    actions,
   };
 }

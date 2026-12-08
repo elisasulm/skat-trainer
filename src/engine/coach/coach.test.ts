@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { cards, cardKey } from '../cards';
 import { declaration } from '../gameValue';
-import { applyAction, createGame, legalActions, playerView, type GameAction, type GameState } from '../game';
+import {
+  applyAction,
+  createGame,
+  legalActions,
+  playerView,
+  type GameAction,
+  type GameState,
+} from '../game';
 import type { RuleOptions } from '../types';
 import { FRENCH_NAMING } from './naming';
-import { commentAction, judgeCard, tipFor, trickSummary } from './index';
+import { buildLog, commentAction, GLOSSARY, judgeCard, tipFor, trickSummary } from './index';
 
 const RULES: RuleOptions = { kontraRe: false, ramsch: false, bock: false };
 const NAMES: [string, string, string] = ['Du', 'Jo', 'Hilde'];
@@ -26,7 +33,11 @@ function schmierSituation(): GameState {
     { type: 'reizen', bid: { type: 'passen', seat: 0 } },
     { type: 'reizen', bid: { type: 'sagen', seat: 1, value: 18 } },
     { type: 'reizen', bid: { type: 'passen', seat: 2 } },
-    { type: 'ansagen', seat: 1, declaration: declaration({ kind: 'farbe', trump: 'herz' }, { hand: true }) },
+    {
+      type: 'ansagen',
+      seat: 1,
+      declaration: declaration({ kind: 'farbe', trump: 'herz' }, { hand: true }),
+    },
     { type: 'karte', seat: 2, card: cards('♣B')[0]! },
   ]);
   return s;
@@ -163,7 +174,12 @@ describe('Tipps zu Skat, Drücken und Ansage', () => {
 describe('Kommentare zu den Mitspielern', () => {
   it('erklärt Reizgebote in einfachen Worten', () => {
     const s = createGame({ dealer: 0, rules: RULES, seed: 3 });
-    const text = commentAction(s, { type: 'reizen', bid: { type: 'sagen', seat: 2, value: 18 } }, NAMES, FRENCH_NAMING);
+    const text = commentAction(
+      s,
+      { type: 'reizen', bid: { type: 'sagen', seat: 2, value: 18 } },
+      NAMES,
+      FRENCH_NAMING,
+    );
     expect(text).toMatch(/Hilde sagt 18/);
   });
 
@@ -171,7 +187,11 @@ describe('Kommentare zu den Mitspielern', () => {
     const before = schmierSituation();
     const text = commentAction(
       { ...before, phase: 'handfrage', declaration: undefined },
-      { type: 'ansagen', seat: 1, declaration: declaration({ kind: 'farbe', trump: 'herz' }, { hand: true }) },
+      {
+        type: 'ansagen',
+        seat: 1,
+        declaration: declaration({ kind: 'farbe', trump: 'herz' }, { hand: true }),
+      },
       NAMES,
       FRENCH_NAMING,
     );
@@ -182,12 +202,68 @@ describe('Kommentare zu den Mitspielern', () => {
   it('kommentiert Kartenzüge mit Namen', () => {
     const s = schmierSituation();
     const after = applyAction(s, { type: 'karte', seat: 0, card: cards('♦A')[0]! });
-    const text = commentAction(after, { type: 'karte', seat: 1, card: cards('♥9')[0]! }, NAMES, FRENCH_NAMING);
+    const text = commentAction(
+      after,
+      { type: 'karte', seat: 1, card: cards('♥9')[0]! },
+      NAMES,
+      FRENCH_NAMING,
+    );
     expect(text).toMatch(/^Jo/);
   });
 
   it('fasst einen Stich zusammen', () => {
     const t = { leader: 0 as const, cards: cards('♠A ♠10 ♠K'), winner: 0 as const };
     expect(trickSummary(t, NAMES)).toBe('Du bekommst den Stich: 25 Augen.');
+  });
+});
+
+describe('Verlauf im Lernmodus', () => {
+  const hands = [
+    cards('♣B ♠B ♣A ♣10 ♣K ♣9 ♣7 ♥A ♥10 ♦7'),
+    cards('♣8 ♠9 ♠D ♥8 ♥K ♦9 ♦D ♠7 ♦B ♥B'),
+    cards('♣D ♠A ♠10 ♠K ♠8 ♥9 ♥7 ♦8 ♦A ♦10'),
+  ];
+  const start = { dealer: 1 as const, rules: RULES, deal: { hands, skat: cards('♥D ♦K') } };
+  // Geber 1: du bist Mittelhand und passt trotz starkem Blatt (gegen den Tipp).
+  const actions: GameAction[] = [
+    { type: 'reizen', bid: { type: 'passen', seat: 0 } },
+    { type: 'reizen', bid: { type: 'sagen', seat: 1, value: 18 } },
+    { type: 'reizen', bid: { type: 'hoeren', seat: 2 } },
+  ];
+
+  it('kommentiert Mitspieler und meldet Abweichungen vom Tipp', () => {
+    const log = buildLog(start, actions, NAMES, FRENCH_NAMING, 'alles');
+    expect(log[0]).toMatchObject({ kind: 'eigene', followedTip: false });
+    expect(log[0]!.kind === 'eigene' && log[0]!.text).toMatch(/^Du passt\. Der Tipp war: Sag 18/);
+    expect(log.filter((e) => e.kind === 'kommentar')).toHaveLength(2);
+  });
+
+  it('zeigt im Modus „nur Tipps“ keine Kommentare und im Modus „aus“ gar nichts', () => {
+    expect(buildLog(start, actions, NAMES, FRENCH_NAMING, 'tipps').map((e) => e.kind)).toEqual([
+      'eigene',
+    ]);
+    expect(buildLog(start, actions, NAMES, FRENCH_NAMING, 'aus')).toEqual([]);
+  });
+
+  it('erklärt alle Begriffe, auf die Tipps verweisen', () => {
+    const terms = [
+      'Schmieren',
+      'Bedienen',
+      'Trumpf',
+      'Trumpf ziehen',
+      'Abziehen',
+      'Kurzer Weg, lange Farbe',
+      'Null',
+      'Ramsch',
+      'Reizen',
+      'Überreizen',
+      'Gegenspieler',
+      'Skat',
+      'Hand',
+      'Drücken',
+      'Spielwert',
+      'Kontra',
+    ];
+    for (const t of terms) expect(GLOSSARY[t], t).toBeDefined();
   });
 });

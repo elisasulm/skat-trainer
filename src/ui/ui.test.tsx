@@ -8,6 +8,8 @@ import { recordGame, createSheet } from '../engine/sheet';
 import { ActionPanel } from './game/ActionPanel';
 import { ResultDialog } from './game/ResultDialog';
 import { Hand } from './table/TableParts';
+import { CoachPanel } from './game/CoachPanel';
+import { FRENCH_NAMING } from '../engine/coach';
 
 beforeAll(() => {
   // jsdom kennt keinen ResizeObserver
@@ -87,5 +89,37 @@ describe('Ergebnisfenster', () => {
     expect(screen.getByRole('heading').textContent).toMatch(/Gewonnen|Verloren/);
     expect(screen.getByText(/× 24 =/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Nächstes Spiel' })).toBeTruthy();
+  });
+});
+
+describe('Trainer-Box', () => {
+  const coachBase = {
+    mode: 'alles' as const,
+    log: [],
+    judgements: {},
+    names: ['Du', 'Jo', 'Hilde'] as const,
+    naming: FRENCH_NAMING,
+  };
+
+  it('zeigt Tipp, Begründung und erklärt Begriffe beim Antippen', () => {
+    const onApply = vi.fn();
+    const action: GameAction = { type: 'reizen', bid: { type: 'passen', seat: 0 } };
+    render(
+      <CoachPanel
+        coach={{ ...coachBase, tip: { headline: 'Pass lieber.', why: ['Dein Blatt ist zu schwach.'], action, terms: ['Gegenspieler'] } }}
+        onApply={onApply}
+      />,
+    );
+    expect(screen.getByText('Pass lieber.')).toBeTruthy();
+    expect(screen.getByText('Dein Blatt ist zu schwach.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Gegenspieler' }));
+    expect(screen.getByText(/brauchen gemeinsam 60 Augen/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'So machen' }));
+    expect(onApply).toHaveBeenCalledWith(action);
+  });
+
+  it('zeigt nichts, wenn der Lernmodus aus ist', () => {
+    const { container } = render(<CoachPanel coach={{ ...coachBase, mode: 'aus' }} />);
+    expect(container.innerHTML).toBe('');
   });
 });

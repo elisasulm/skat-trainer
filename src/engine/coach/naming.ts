@@ -33,7 +33,11 @@ const ART = {
   dat: { m: 'dem', f: 'der', n: 'dem' },
 } as const;
 
-function makeNaming(suits: Record<Suit, string>, ranks: Record<Rank, RankWord>, jacks: string): Naming {
+function makeNaming(
+  suits: Record<Suit, string>,
+  ranks: Record<Rank, RankWord>,
+  jacks: string,
+): Naming {
   const word = (c: Card, form: 'nom' | 'obl') => `${suits[c.suit]}-${ranks[c.rank][form]}`;
   return {
     suit: (s) => suits[s],

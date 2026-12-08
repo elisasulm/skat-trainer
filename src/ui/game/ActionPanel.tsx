@@ -4,7 +4,13 @@
 import { useState } from 'react';
 import { REIZWERTE, whoseTurn } from '../../engine/bidding';
 import { declarationName } from '../../engine/explain';
-import { baseValue, canDeclare, declaration as makeDecl, nullValue, spitzen } from '../../engine/gameValue';
+import {
+  baseValue,
+  canDeclare,
+  declaration as makeDecl,
+  nullValue,
+  spitzen,
+} from '../../engine/gameValue';
 import type { GameAction, GameState } from '../../engine/game';
 import type { Card, Declaration, GameType, Suit } from '../../engine/types';
 import { SuitIcon, type DeckStyle, SUIT_NAME } from '../cards/suits';
@@ -50,13 +56,18 @@ export function ActionPanel({ game, actions, act, deck, selected, clearSelection
       return (
         <div className="panel">
           <p className="panel-text">
-            {isDeclarer ? 'Kontra wurde gesagt. Möchtest du Re sagen?' : 'Möchtest du Kontra sagen? Das verdoppelt den Spielwert.'}
+            {isDeclarer
+              ? 'Kontra wurde gesagt. Möchtest du Re sagen?'
+              : 'Möchtest du Kontra sagen? Das verdoppelt den Spielwert.'}
           </p>
           <div className="panel-buttons">
             <button className="btn" onClick={() => act({ type: 'kontra', seat: 0, sagt: false })}>
               {isDeclarer ? 'Kein Re' : 'Kein Kontra'}
             </button>
-            <button className="btn primary" onClick={() => act({ type: 'kontra', seat: 0, sagt: true })}>
+            <button
+              className="btn primary"
+              onClick={() => act({ type: 'kontra', seat: 0, sagt: true })}
+            >
               {isDeclarer ? 'Re!' : 'Kontra!'}
             </button>
           </div>
@@ -68,7 +79,15 @@ export function ActionPanel({ game, actions, act, deck, selected, clearSelection
   }
 }
 
-function BidPanel({ game, actions, act }: { game: GameState; actions: GameAction[]; act: (a: GameAction) => void }) {
+function BidPanel({
+  game,
+  actions,
+  act,
+}: {
+  game: GameState;
+  actions: GameAction[];
+  act: (a: GameAction) => void;
+}) {
   const turn = whoseTurn(game.bidding)!;
   const pass = actions.find((a) => a.type === 'reizen' && a.bid.type === 'passen')!;
   const [jump, setJump] = useState<number | null>(null);
@@ -83,7 +102,10 @@ function BidPanel({ game, actions, act }: { game: GameState; actions: GameAction
           <button className="btn" onClick={() => act(pass)}>
             Passe
           </button>
-          <button className="btn primary" onClick={() => act({ type: 'reizen', bid: { type: 'hoeren', seat: 0 } })}>
+          <button
+            className="btn primary"
+            onClick={() => act({ type: 'reizen', bid: { type: 'hoeren', seat: 0 } })}
+          >
             Ja
           </button>
         </div>
@@ -135,9 +157,20 @@ function BidPanel({ game, actions, act }: { game: GameState; actions: GameAction
   );
 }
 
-function HandQuestion({ game, act, deck }: { game: GameState; act: (a: GameAction) => void; deck: DeckStyle }) {
+function HandQuestion({
+  game,
+  act,
+  deck,
+}: {
+  game: GameState;
+  act: (a: GameAction) => void;
+  deck: DeckStyle;
+}) {
   const [handMode, setHandMode] = useState(false);
-  if (handMode) return <DeclarePanel game={game} act={act} deck={deck} hand onBack={() => setHandMode(false)} />;
+  if (handMode)
+    return (
+      <DeclarePanel game={game} act={act} deck={deck} hand onBack={() => setHandMode(false)} />
+    );
   return (
     <div className="panel">
       <p className="panel-text">
@@ -186,7 +219,8 @@ function DeclarePanel({
 
   const typeButton = (t: GameType, label: React.ReactNode, key: string) => {
     const active =
-      type?.kind === t.kind && (t.kind !== 'farbe' || (type.kind === 'farbe' && type.trump === t.trump));
+      type?.kind === t.kind &&
+      (t.kind !== 'farbe' || (type.kind === 'farbe' && type.trump === t.trump));
     return (
       <button key={key} className={`chip ${active ? 'active' : ''}`} onClick={() => setType(t)}>
         {label}
@@ -196,7 +230,9 @@ function DeclarePanel({
 
   return (
     <div className="panel">
-      <p className="panel-text">{hand ? 'Welches Handspiel sagst du an?' : 'Welches Spiel sagst du an?'}</p>
+      <p className="panel-text">
+        {hand ? 'Welches Handspiel sagst du an?' : 'Welches Spiel sagst du an?'}
+      </p>
       <div className="chips">
         {SUITS.map((s) =>
           typeButton(
@@ -214,17 +250,31 @@ function DeclarePanel({
         <div className="chips small">
           {(type.kind === 'null' || hand) && (
             <label className="toggle">
-              <input type="checkbox" checked={ouvert} onChange={(e) => setOuvert(e.target.checked)} /> Ouvert
+              <input
+                type="checkbox"
+                checked={ouvert}
+                onChange={(e) => setOuvert(e.target.checked)}
+              />{' '}
+              Ouvert
             </label>
           )}
           {hand && type.kind !== 'null' && !ouvert && (
             <>
               <label className="toggle">
-                <input type="checkbox" checked={schneider || schwarz} onChange={(e) => setSchneider(e.target.checked)} />{' '}
+                <input
+                  type="checkbox"
+                  checked={schneider || schwarz}
+                  onChange={(e) => setSchneider(e.target.checked)}
+                />{' '}
                 Schneider angesagt
               </label>
               <label className="toggle">
-                <input type="checkbox" checked={schwarz} onChange={(e) => setSchwarz(e.target.checked)} /> Schwarz angesagt
+                <input
+                  type="checkbox"
+                  checked={schwarz}
+                  onChange={(e) => setSchwarz(e.target.checked)}
+                />{' '}
+                Schwarz angesagt
               </label>
             </>
           )}
@@ -233,8 +283,12 @@ function DeclarePanel({
       {decl && preview && (
         <p className={`panel-text preview ${preview.value < bid ? 'warn' : ''}`}>
           {declarationName(decl)}: {preview.text}
-          {!allowed && type?.kind === 'null' && ` · Nicht ansagbar, der Nullwert liegt unter deinem Reizwert ${bid}.`}
-          {allowed && preview.value < bid && ` · Achtung: unter deinem Reizwert ${bid}. Ohne Schneider wäre das Spiel überreizt.`}
+          {!allowed &&
+            type?.kind === 'null' &&
+            ` · Nicht ansagbar, der Nullwert liegt unter deinem Reizwert ${bid}.`}
+          {allowed &&
+            preview.value < bid &&
+            ` · Achtung: unter deinem Reizwert ${bid}. Ohne Schneider wäre das Spiel überreizt.`}
         </p>
       )}
       <div className="panel-buttons">
@@ -243,7 +297,11 @@ function DeclarePanel({
             Zurück
           </button>
         )}
-        <button className="btn primary" disabled={!decl || !allowed} onClick={() => decl && act({ type: 'ansagen', seat: 0, declaration: decl })}>
+        <button
+          className="btn primary"
+          disabled={!decl || !allowed}
+          onClick={() => decl && act({ type: 'ansagen', seat: 0, declaration: decl })}
+        >
           Ansagen
         </button>
       </div>
@@ -263,5 +321,8 @@ function previewValue(d: Declaration, known: readonly Card[]): { value: number; 
   if (d.schwarzAngesagt) m += 2;
   if (d.ouvert) m++;
   const v = m * baseValue(d.type);
-  return { value: v, text: `${sp.mit ? 'mit' : 'ohne'} ${sp.count}, Wert ${d.hand ? 'voraussichtlich ' : ''}${v}` };
+  return {
+    value: v,
+    text: `${sp.mit ? 'mit' : 'ohne'} ${sp.count}, Wert ${d.hand ? 'voraussichtlich ' : ''}${v}`,
+  };
 }
