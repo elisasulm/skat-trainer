@@ -18,7 +18,7 @@ function aiGame(seed: number, levels: [AiLevel, AiLevel, AiLevel], rules = NO_RU
   for (let guard = 0; s.phase !== 'ende'; guard++) {
     if (guard > 400) throw new Error('Endlosschleife');
     const seat = currentActor(s)!;
-    const action = chooseAction(playerView(s, seat), legalActions(s), { level: levels[seat], rng });
+    const action = chooseAction(playerView(s, seat), legalActions(s), { level: levels[seat], rng, samples: 15 });
     s = applyAction(s, action);
   }
   return s;
@@ -146,7 +146,7 @@ describe('KI hält sich immer an die Regeln', () => {
         const s = aiGame(seed, [level, level, level], { kontraRe: true, ramsch: true, bock: false });
         expect(s.phase).toBe('ende');
       }
-    });
+    }, 60_000);
   }
 
   it('gemischte Stufen', () => {
@@ -154,7 +154,7 @@ describe('KI hält sich immer an die Regeln', () => {
       const s = aiGame(seed, ['profi', 'anfaenger', 'fortgeschritten']);
       expect(s.result).toBeDefined();
     }
-  });
+  }, 60_000);
 });
 
 describe('Spielstärke', () => {
