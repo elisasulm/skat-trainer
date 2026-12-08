@@ -124,7 +124,7 @@ export function createGame(opts: CreateGameOptions): GameState {
 }
 
 /** Spielart, die gerade gilt (Ramsch wie Grand). */
-export function gameTypeOf(s: GameState): GameType | undefined {
+export function gameTypeOf(s: Pick<GameState, 'ramsch' | 'declaration'>): GameType | undefined {
   if (s.ramsch) return RAMSCH_TYPE;
   return s.declaration?.type;
 }
@@ -412,7 +412,7 @@ export function playerView(s: GameState, seat: Seat): PlayerView {
     phase: s.phase,
     hand: s.hands[seat]!,
     skat: (isDeclarer && s.skatTaken) || s.phase === 'ende' ? s.skat : undefined,
-    pushed: isDeclarer ? s.pushed : undefined,
+    pushed: isDeclarer && s.skatTaken ? s.pushed : undefined,
     openHands,
     declarer: s.declarer,
     declaration: s.declaration,
