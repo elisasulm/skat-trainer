@@ -117,7 +117,16 @@ interface HandProps {
   onPick?: (c: Card) => void;
 }
 
-export function Hand({ cards, deck, type, playable, selected = [], fresh = [], hint = [], onPick }: HandProps) {
+export function Hand({
+  cards,
+  deck,
+  type,
+  playable,
+  selected = [],
+  fresh = [],
+  hint = [],
+  onPick,
+}: HandProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const sorted = displaySort(cards, type);
   const cardW = Math.min(104, Math.max(58, width / 5.4));
@@ -175,7 +184,12 @@ export function TrickArea({
   onTap?: () => void;
 }) {
   return (
-    <div className="trick-area" onClick={onTap} role={onTap ? 'button' : undefined} aria-label={onTap ? 'Weiter' : undefined}>
+    <div
+      className="trick-area"
+      onClick={onTap}
+      role={onTap ? 'button' : undefined}
+      aria-label={onTap ? 'Weiter' : undefined}
+    >
       {skatBacks > 0 && (
         <div className="skat">
           {Array.from({ length: skatBacks }, (_, i) => (
@@ -186,7 +200,10 @@ export function TrickArea({
       {trick?.cards.map((c, i) => {
         const seat = ((trick.leader + i) % 3) as Seat;
         return (
-          <div key={cardKey(c)} className={`trick-card ${SLOT[seat]} ${winner !== undefined ? `to-${SLOT[winner]}` : ''}`}>
+          <div
+            key={cardKey(c)}
+            className={`trick-card ${SLOT[seat]} ${winner !== undefined ? `to-${SLOT[winner]}` : ''}`}
+          >
             <CardFace card={c} deck={deck} className="card" />
           </div>
         );

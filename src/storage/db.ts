@@ -60,6 +60,20 @@ export async function saveSettings(s: Settings) {
   await (await db()).put('kv', s, 'settings');
 }
 
+/** Lernfortschritt: abgeschlossene Kapitel und gespielte Lernspiele. */
+export interface LearnProgress {
+  chapters: string[];
+  games: string[];
+}
+
+export async function loadProgress(): Promise<LearnProgress> {
+  const p = (await (await db()).get('kv', 'progress')) as LearnProgress | undefined;
+  return p ?? { chapters: [], games: [] };
+}
+export async function saveProgress(p: LearnProgress) {
+  await (await db()).put('kv', p, 'progress');
+}
+
 export async function loadCurrent(): Promise<SavedGame | undefined> {
   return (await db()).get('kv', 'current') as Promise<SavedGame | undefined>;
 }

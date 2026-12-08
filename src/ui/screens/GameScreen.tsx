@@ -28,10 +28,17 @@ export function GameScreen({ g, settings, onMenu }: Props) {
   const [showLast, setShowLast] = useState(false);
   const deck = settings.deck;
   const type = gameTypeOf(game);
-  const names: [string, string, string] = [settings.playerName, opponents[0].name, opponents[1].name];
+  const names: [string, string, string] = [
+    settings.playerName,
+    opponents[0].name,
+    opponents[1].name,
+  ];
   const actor = currentActor(game);
   const coach = useCoach(g, settings);
-  const hint = coach.tip && (game.phase === 'spiel' || game.phase === 'druecken') ? coach.tip.cards : undefined;
+  const hint =
+    coach.tip && (game.phase === 'spiel' || game.phase === 'druecken')
+      ? coach.tip.cards
+      : undefined;
   const applyTip = (a: GameAction) => {
     if (a.type === 'druecken') setSelected([...a.cards]);
     else g.act(a);
@@ -53,24 +60,36 @@ export function GameScreen({ g, settings, onMenu }: Props) {
 
   const pick = (c: Card) => {
     if (game.phase === 'spiel') {
-      const a = g.myActions.find((x): x is Extract<GameAction, { type: 'karte' }> => x.type === 'karte' && sameCard(x.card, c));
+      const a = g.myActions.find(
+        (x): x is Extract<GameAction, { type: 'karte' }> =>
+          x.type === 'karte' && sameCard(x.card, c),
+      );
       if (a) g.act(a);
       return;
     }
     if (game.phase === 'druecken') {
-      setSelected((s) => (s.some((x) => sameCard(x, c)) ? s.filter((x) => !sameCard(x, c)) : s.length < 2 ? [...s, c] : [s[1]!, c]));
+      setSelected((s) =>
+        s.some((x) => sameCard(x, c))
+          ? s.filter((x) => !sameCard(x, c))
+          : s.length < 2
+            ? [...s, c]
+            : [s[1]!, c],
+      );
     }
   };
 
-  const trickToShow = g.shownTrick ?? (game.phase === 'spiel' || game.phase === 'ende' ? game.currentTrick : null);
+  const trickToShow =
+    g.shownTrick ?? (game.phase === 'spiel' || game.phase === 'ende' ? game.currentTrick : null);
   const lastTrick = game.tricks.at(-1) ?? null;
   const fresh = game.phase === 'druecken' && game.declarer === 0 ? game.skat : [];
   const lastEntry = g.stored.sheet.entries.at(-1);
   const sum = totals(g.stored.sheet);
 
   const status = (() => {
-    if (game.phase === 'reizen') return actor === 0 ? 'Du bist mit Reizen dran.' : 'Es wird gereizt …';
-    if (game.declarer === undefined && game.ramsch) return 'Ramsch: Möglichst wenige Augen sammeln!';
+    if (game.phase === 'reizen')
+      return actor === 0 ? 'Du bist mit Reizen dran.' : 'Es wird gereizt …';
+    if (game.declarer === undefined && game.ramsch)
+      return 'Ramsch: Möglichst wenige Augen sammeln!';
     if (game.declarer === undefined) return '';
     const who = game.declarer === 0 ? 'Du spielst' : `${names[game.declarer]} spielt`;
     if (!game.declaration) return `${who} für ${game.bid}.`;
@@ -78,7 +97,9 @@ export function GameScreen({ g, settings, onMenu }: Props) {
   })();
 
   return (
-    <div className={`game-screen ${settings.ruhigerTisch ? 'calm' : ''} ${coach.mode !== 'aus' ? 'with-coach' : ''}`}>
+    <div
+      className={`game-screen ${settings.ruhigerTisch ? 'calm' : ''} ${coach.mode !== 'aus' ? 'with-coach' : ''}`}
+    >
       <Marble calm={settings.ruhigerTisch} />
       {!settings.ruhigerTisch && <DecorLayer />}
 
@@ -86,7 +107,11 @@ export function GameScreen({ g, settings, onMenu }: Props) {
         <button className="icon-btn" onClick={onMenu} aria-label="Menü">
           ☰
         </button>
-        <button className="score-note" onClick={() => setShowSheet(true)} aria-label="Spielliste öffnen">
+        <button
+          className="score-note"
+          onClick={() => setShowSheet(true)}
+          aria-label="Spielliste öffnen"
+        >
           <span className="score-note-title">Liste</span>
           {names.map((n, i) => (
             <span key={n} className="score-note-row">
@@ -98,7 +123,12 @@ export function GameScreen({ g, settings, onMenu }: Props) {
         <div className="topbar-right">
           {g.bock && <span className="tag bock-tag">Bock</span>}
           {g.canUndo && (
-            <button className="icon-btn" onClick={g.undo} aria-label="Rückgängig" title="Rückgängig (Übungsmodus)">
+            <button
+              className="icon-btn"
+              onClick={g.undo}
+              aria-label="Rückgängig"
+              title="Rückgängig (Übungsmodus)"
+            >
               ↶
             </button>
           )}
@@ -126,7 +156,11 @@ export function GameScreen({ g, settings, onMenu }: Props) {
             isDeclarer={game.declarer === seat}
             active={actor === seat && !g.shownTrick}
             bubble={bubbles[seat]}
-            openHand={game.declaration?.ouvert && game.declarer === seat && game.phase === 'spiel' ? game.hands[seat] : undefined}
+            openHand={
+              game.declaration?.ouvert && game.declarer === seat && game.phase === 'spiel'
+                ? game.hands[seat]
+                : undefined
+            }
             deck={deck}
             type={type}
           />
@@ -157,7 +191,9 @@ export function GameScreen({ g, settings, onMenu }: Props) {
             {game.declarer === 0 && ' · du spielst'}
           </span>
           {bubbles[0] && <span className="bubble-inline">{bubbles[0]}</span>}
-          {actor === 0 && game.phase === 'spiel' && !g.shownTrick && <span className="your-turn">Du bist dran</span>}
+          {actor === 0 && game.phase === 'spiel' && !g.shownTrick && (
+            <span className="your-turn">Du bist dran</span>
+          )}
         </div>
         <ActionPanel
           game={game}
@@ -167,7 +203,16 @@ export function GameScreen({ g, settings, onMenu }: Props) {
           selected={selected}
           clearSelection={() => setSelected([])}
         />
-        <Hand cards={game.hands[0]!} deck={deck} type={type} playable={playable} selected={selected} fresh={fresh} hint={hint} onPick={pick} />
+        <Hand
+          cards={game.hands[0]!}
+          deck={deck}
+          type={type}
+          playable={playable}
+          selected={selected}
+          fresh={fresh}
+          hint={hint}
+          onPick={pick}
+        />
       </section>
 
       {g.recorded && !g.shownTrick && lastEntry && !showSheet && (
@@ -181,7 +226,9 @@ export function GameScreen({ g, settings, onMenu }: Props) {
           onShowSheet={() => setShowSheet(true)}
         />
       )}
-      {showSheet && <SheetView sheet={g.stored.sheet} names={names} onClose={() => setShowSheet(false)} />}
+      {showSheet && (
+        <SheetView sheet={g.stored.sheet} names={names} onClose={() => setShowSheet(false)} />
+      )}
     </div>
   );
 }

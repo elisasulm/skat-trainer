@@ -24,10 +24,19 @@ export function SheetView({
   const best = Math.max(...sum);
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <div className="dialog paper sheet" role="dialog" aria-modal="true" aria-label="Spielliste" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="dialog paper sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Spielliste"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2>Spielliste</h2>
         <p className="muted">
-          Seeger-Fabian · {sheet.length ? `${sheet.entries.length} von ${sheet.length} Spielen` : `${sheet.entries.length} Spiele, freies Spiel`}
+          Seeger-Fabian ·{' '}
+          {sheet.length
+            ? `${sheet.entries.length} von ${sheet.length} Spielen`
+            : `${sheet.entries.length} Spiele, freies Spiel`}
           {sheet.bockQueue > 0 && ` · noch ${sheet.bockQueue} Bock-Spiele`}
         </p>
         <div className="sheet-scroll">
@@ -52,12 +61,18 @@ export function SheetView({
                     <td className="game-cell">
                       {gameLabel(e)}
                       {r.kind === 'normal' && (
-                        <span className={r.won ? 'plus' : 'minus'}> {r.won ? r.value : `−${r.value}`}</span>
+                        <span className={r.won ? 'plus' : 'minus'}>
+                          {' '}
+                          {r.won ? r.value : `−${r.value}`}
+                        </span>
                       )}
                       {e.bock && <span className="tag">Bock</span>}
                     </td>
                     {running.map((v, i) => (
-                      <td key={i} className={i === declarer || e.scores[i] !== 0 ? 'changed' : 'unchanged'}>
+                      <td
+                        key={i}
+                        className={i === declarer || e.scores[i] !== 0 ? 'changed' : 'unchanged'}
+                      >
                         {e.scores[i] !== 0 ? v : '·'}
                       </td>
                     ))}

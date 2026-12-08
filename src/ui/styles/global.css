@@ -98,7 +98,9 @@ h3 {
   min-height: 44px;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition: transform 0.08s ease, background 0.15s ease;
+  transition:
+    transform 0.08s ease,
+    background 0.15s ease;
 }
 .btn:active {
   transform: scale(0.97);
@@ -303,7 +305,8 @@ h3 {
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }
 .topbar,
 .opponents,
@@ -488,7 +491,9 @@ h3 {
   width: clamp(58px, 15vw, 92px);
   left: 50%;
   top: 50%;
-  transition: transform 0.45s ease, opacity 0.45s ease;
+  transition:
+    transform 0.45s ease,
+    opacity 0.45s ease;
   animation: deal-in 0.22s ease;
 }
 .slot-bottom {
@@ -612,7 +617,9 @@ h3 {
   border: none;
   background: none;
   transform-origin: 50% 100%;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
   cursor: default;
 }
 .hand-card.can-play {
@@ -1097,4 +1104,218 @@ h3 {
   .game-screen.with-coach .coach-expand {
     display: none;
   }
+}
+
+/* ---------- Lernbereich ---------- */
+
+.learn-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--tip);
+  background: var(--tip-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.learn-card-icon {
+  font-size: 2rem;
+}
+.chapter-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.chapter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.learn-games {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chapter-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter-item.next {
+  border-color: var(--tip);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tip) 40%, transparent);
+}
+.chapter-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.chapter-item.done .chapter-num {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.chapter-screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  padding: 16px 12px 32px;
+}
+.chapter-content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 18px 18px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.chapter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.chapter-content h2 {
+  font-family: var(--serif);
+  margin: 12px 0 8px;
+}
+.step-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.step-dots .dot {
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper-line);
+}
+.step-dots .dot.done {
+  background: var(--accent);
+}
+.step-dots .dot.now {
+  background: var(--tip);
+}
+.lesson-text {
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.lesson-question {
+  font-weight: 600;
+  line-height: 1.45;
+}
+.lesson-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 8px 0 14px;
+}
+.lesson-card {
+  width: clamp(50px, 13vw, 72px);
+}
+.lesson-pick {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.lesson-pick:disabled {
+  cursor: default;
+}
+.lesson-pick.chosen {
+  outline: 3px solid var(--minus);
+}
+.lesson-pick.winner {
+  outline: 3px solid var(--plus);
+}
+.lead-tag {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  font-size: 0.65rem;
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.lesson-hand {
+  margin: 6px 0 8px;
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.quiz-option {
+  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid var(--paper-line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.quiz-option.right {
+  border-color: var(--plus);
+  background: color-mix(in srgb, var(--plus) 14%, var(--paper));
+}
+.quiz-option.wrong {
+  border-color: var(--minus);
+  background: color-mix(in srgb, var(--minus) 12%, var(--paper));
+}
+.feedback {
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+  margin: 6px 0 4px;
+}
+.feedback.right {
+  background: color-mix(in srgb, var(--plus) 14%, var(--paper));
+}
+.feedback.wrong {
+  background: color-mix(in srgb, var(--minus) 12%, var(--paper));
+}
+.lesson-hand .hand-card.hinted::before {
+  content: 'Richtig';
+  background: var(--plus);
+  color: #fff;
+}
+.lesson-hand .hand-card.hinted .card {
+  filter: drop-shadow(0 0 2px var(--plus)) drop-shadow(0 0 8px var(--plus));
+}
+.lesson-hand.wrong .hand-card.selected .card {
+  filter: drop-shadow(0 0 2px var(--minus)) drop-shadow(0 0 8px var(--minus));
 }

@@ -147,7 +147,9 @@ export function bidTip(
       `Dein Blatt eignet sich für ein Null: Du hast fast nur niedrige Karten. ${valueExplanation(view.hand, game.e.type, naming)}`,
     );
   }
-  if (plan.top && plan.top !== game) {
+  if (view.bidding.stage === 'vorhand18') {
+    // Hier geht es nur noch um 18, eine Obergrenze spielt keine Rolle.
+  } else if (plan.top && plan.top !== game) {
     why.push(
       `Notfalls ginge auch ${gameTypeName(plan.top.e.type, naming.suit)}${plan.top.hand ? ' Hand' : ''} bis ${max}. Das ist aber riskanter.`,
     );
@@ -341,7 +343,7 @@ export function commentDecision(
         const v = view.bidding.highest;
         return `${n} sagt „Ja“ und hält mit: Auch ${n} würde ${v} spielen.`;
       }
-      return `${n} passt und wird Gegenspieler.`;
+      return `${n} passt: ${n} möchte nicht allein spielen.`;
     }
     case 'skatAufnehmen':
       return `${names[action.seat]} nimmt den Skat auf und legt gleich zwei Karten verdeckt weg.`;

@@ -2,7 +2,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cards } from '../engine/cards';
-import { applyAction, createGame, legalActions, type GameAction, type GameState } from '../engine/game';
+import {
+  applyAction,
+  createGame,
+  legalActions,
+  type GameAction,
+  type GameState,
+} from '../engine/game';
 import { declaration } from '../engine/gameValue';
 import { recordGame, createSheet } from '../engine/sheet';
 import { ActionPanel } from './game/ActionPanel';
@@ -27,7 +33,8 @@ const HANDS = [
   cards('♦B ♣9 ♣8 ♠K ♠D ♠9 ♥10 ♥K ♥D ♦A'),
   cards('♣7 ♠8 ♠7 ♥9 ♥8 ♥7 ♦10 ♦K ♦D ♦9'),
 ];
-const fixed = () => createGame({ dealer: 0, rules: RULES, deal: { hands: HANDS, skat: cards('♦8 ♦7') } });
+const fixed = () =>
+  createGame({ dealer: 0, rules: RULES, deal: { hands: HANDS, skat: cards('♦8 ♦7') } });
 
 describe('Hand', () => {
   it('zeigt alle Karten, nur spielbare sind antippbar', () => {
@@ -53,9 +60,21 @@ describe('Reizleiste', () => {
     // Geber 1 → Vorhand 2, Mittelhand 0: du sagst zuerst.
     const g = createGame({ dealer: 1, rules: RULES, deal: { hands: HANDS, skat: cards('♦8 ♦7') } });
     const act = vi.fn();
-    render(<ActionPanel game={g} actions={legalActions(g)} act={act} deck="franz" selected={[]} clearSelection={() => {}} />);
+    render(
+      <ActionPanel
+        game={g}
+        actions={legalActions(g)}
+        act={act}
+        deck="franz"
+        selected={[]}
+        clearSelection={() => {}}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: '18 sagen' }));
-    expect(act).toHaveBeenCalledWith({ type: 'reizen', bid: { type: 'sagen', seat: 0, value: 18 } });
+    expect(act).toHaveBeenCalledWith({
+      type: 'reizen',
+      bid: { type: 'sagen', seat: 0, value: 18 },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Passe' }));
     expect(act).toHaveBeenLastCalledWith({ type: 'reizen', bid: { type: 'passen', seat: 0 } });
   });
@@ -106,7 +125,15 @@ describe('Trainer-Box', () => {
     const action: GameAction = { type: 'reizen', bid: { type: 'passen', seat: 0 } };
     render(
       <CoachPanel
-        coach={{ ...coachBase, tip: { headline: 'Pass lieber.', why: ['Dein Blatt ist zu schwach.'], action, terms: ['Gegenspieler'] } }}
+        coach={{
+          ...coachBase,
+          tip: {
+            headline: 'Pass lieber.',
+            why: ['Dein Blatt ist zu schwach.'],
+            action,
+            terms: ['Gegenspieler'],
+          },
+        }}
         onApply={onApply}
       />,
     );

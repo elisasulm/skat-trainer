@@ -12,8 +12,16 @@ const DECKS: { id: DeckStyle; name: string; hint: string }[] = [
 ];
 
 const LEARN_MODES: [CoachMode, string, string][] = [
-  ['alles', 'Alles erklären', 'Tipp vor jedem deiner Züge, Rückmeldung danach und Kommentare zu den Zügen der anderen.'],
-  ['tipps', 'Nur Tipps', 'Tipp vor jedem deiner Züge und Rückmeldung danach, ohne Kommentare zu den anderen.'],
+  [
+    'alles',
+    'Alles erklären',
+    'Tipp vor jedem deiner Züge, Rückmeldung danach und Kommentare zu den Zügen der anderen.',
+  ],
+  [
+    'tipps',
+    'Nur Tipps',
+    'Tipp vor jedem deiner Züge und Rückmeldung danach, ohne Kommentare zu den anderen.',
+  ],
   ['aus', 'Aus', 'Du spielst ganz ohne Hilfe.'],
 ];
 
@@ -37,7 +45,11 @@ export function SettingsScreen({
         <h3>Lernmodus</h3>
         <div className="chips">
           {LEARN_MODES.map(([m, label]) => (
-            <button key={m} className={`chip ${settings.lernmodus === m ? 'active' : ''}`} onClick={() => set('lernmodus', m)}>
+            <button
+              key={m}
+              className={`chip ${settings.lernmodus === m ? 'active' : ''}`}
+              onClick={() => set('lernmodus', m)}
+            >
               {label}
             </button>
           ))}
@@ -47,7 +59,11 @@ export function SettingsScreen({
         <h3>Kartenblatt</h3>
         <div className="deck-grid">
           {DECKS.map((d) => (
-            <button key={d.id} className={`deck-option ${settings.deck === d.id ? 'chosen' : ''}`} onClick={() => set('deck', d.id)}>
+            <button
+              key={d.id}
+              className={`deck-option ${settings.deck === d.id ? 'chosen' : ''}`}
+              onClick={() => set('deck', d.id)}
+            >
               <span className="deck-sample">
                 {SAMPLE.map((c) => (
                   <CardFace key={c.suit + c.rank} card={c} deck={d.id} className="card card-mini" />
@@ -62,7 +78,11 @@ export function SettingsScreen({
         <h3>Tempo der Computergegner</h3>
         <div className="chips">
           {(['langsam', 'normal', 'schnell'] as Tempo[]).map((t) => (
-            <button key={t} className={`chip ${settings.tempo === t ? 'active' : ''}`} onClick={() => set('tempo', t)}>
+            <button
+              key={t}
+              className={`chip ${settings.tempo === t ? 'active' : ''}`}
+              onClick={() => set('tempo', t)}
+            >
               {t[0]!.toUpperCase() + t.slice(1)}
             </button>
           ))}
@@ -70,7 +90,11 @@ export function SettingsScreen({
 
         <h3>Tisch</h3>
         <label className="toggle">
-          <input type="checkbox" checked={settings.ruhigerTisch} onChange={(e) => set('ruhigerTisch', e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={settings.ruhigerTisch}
+            onChange={(e) => set('ruhigerTisch', e.target.checked)}
+          />
           Ruhiger Tisch (ohne Gläser und Snacks)
         </label>
 
@@ -83,7 +107,11 @@ export function SettingsScreen({
               ['dunkel', 'Abend'],
             ] as [Theme, string][]
           ).map(([t, label]) => (
-            <button key={t} className={`chip ${settings.theme === t ? 'active' : ''}`} onClick={() => set('theme', t)}>
+            <button
+              key={t}
+              className={`chip ${settings.theme === t ? 'active' : ''}`}
+              onClick={() => set('theme', t)}
+            >
               {label}
             </button>
           ))}

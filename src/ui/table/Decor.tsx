@@ -6,7 +6,12 @@
 /** Marmorfläche, füllt den ganzen Hintergrund. */
 export function Marble({ calm }: { calm: boolean }) {
   return (
-    <svg className="marble" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 900" aria-hidden="true">
+    <svg
+      className="marble"
+      preserveAspectRatio="xMidYMid slice"
+      viewBox="0 0 1200 900"
+      aria-hidden="true"
+    >
       <defs>
         <filter id="marmor-adern" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.009" numOctaves="5" seed="11" />
@@ -46,7 +51,15 @@ function Straw({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: num
   return (
     <g strokeLinecap="round">
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fdfdfd" strokeWidth="7" />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#d8333a" strokeWidth="7" strokeDasharray="7 7" />
+      <line
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        stroke="#d8333a"
+        strokeWidth="7"
+        strokeDasharray="7 7"
+      />
     </g>
   );
 }
@@ -73,21 +86,74 @@ function Glass({
       </defs>
       {/* Glasfuß, leicht versetzt sichtbar */}
       <circle cx="112" cy="112" r="42" fill="#ffffff" opacity="0.25" />
-      <circle cx="100" cy="100" r="62" fill="#ffffff" opacity="0.18" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="3" />
+      <circle
+        cx="100"
+        cy="100"
+        r="62"
+        fill="#ffffff"
+        opacity="0.18"
+        stroke="#ffffff"
+        strokeOpacity="0.75"
+        strokeWidth="3"
+      />
       <circle cx="100" cy="100" r="52" fill={`url(#fl-${id})`} opacity="0.92" />
       {[...Array(9)].map((_, i) => (
-        <circle key={i} cx={78 + ((i * 37) % 50)} cy={74 + ((i * 23) % 54)} r={1.5 + (i % 3)} fill="#ffffff" opacity="0.45" />
+        <circle
+          key={i}
+          cx={78 + ((i * 37) % 50)}
+          cy={74 + ((i * 23) % 54)}
+          r={1.5 + (i % 3)}
+          fill="#ffffff"
+          opacity="0.45"
+        />
       ))}
       {/* Eiswürfel */}
-      <rect x="70" y="80" width="26" height="24" rx="6" fill="#ffffff" opacity="0.35" transform="rotate(14 83 92)" />
-      <rect x="104" y="104" width="24" height="22" rx="6" fill="#ffffff" opacity="0.3" transform="rotate(-20 116 115)" />
+      <rect
+        x="70"
+        y="80"
+        width="26"
+        height="24"
+        rx="6"
+        fill="#ffffff"
+        opacity="0.35"
+        transform="rotate(14 83 92)"
+      />
+      <rect
+        x="104"
+        y="104"
+        width="24"
+        height="22"
+        rx="6"
+        fill="#ffffff"
+        opacity="0.3"
+        transform="rotate(-20 116 115)"
+      />
       {children}
-      <path d="M58 70 A55 55 0 0 1 112 46" stroke="#ffffff" strokeWidth="5" fill="none" opacity="0.7" strokeLinecap="round" />
+      <path
+        d="M58 70 A55 55 0 0 1 112 46"
+        stroke="#ffffff"
+        strokeWidth="5"
+        fill="none"
+        opacity="0.7"
+        strokeLinecap="round"
+      />
     </>
   );
 }
 
-function OrangeSlice({ x, y, r, color = '#f39a2c', peel = '#e8701a' }: { x: number; y: number; r: number; color?: string; peel?: string }) {
+function OrangeSlice({
+  x,
+  y,
+  r,
+  color = '#f39a2c',
+  peel = '#e8701a',
+}: {
+  x: number;
+  y: number;
+  r: number;
+  color?: string;
+  peel?: string;
+}) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <circle r={r} fill={peel} />
@@ -95,7 +161,17 @@ function OrangeSlice({ x, y, r, color = '#f39a2c', peel = '#e8701a' }: { x: numb
       <circle r={r * 0.8} fill={color} />
       {[...Array(8)].map((_, i) => {
         const a = (i * Math.PI) / 4;
-        return <line key={i} x1="0" y1="0" x2={Math.cos(a) * r * 0.8} y2={Math.sin(a) * r * 0.8} stroke="#fbe3b0" strokeWidth="1.6" />;
+        return (
+          <line
+            key={i}
+            x1="0"
+            y1="0"
+            x2={Math.cos(a) * r * 0.8}
+            y2={Math.sin(a) * r * 0.8}
+            stroke="#fbe3b0"
+            strokeWidth="1.6"
+          />
+        );
       })}
     </g>
   );
@@ -156,7 +232,14 @@ export function SpritzRose() {
 
 export function OliveBowl() {
   const olives: [number, number, number][] = [
-    [80, 82, 20], [104, 76, -15], [122, 96, 40], [90, 106, 70], [112, 118, -30], [70, 104, 10], [100, 96, 0], [128, 72, 60],
+    [80, 82, 20],
+    [104, 76, -15],
+    [122, 96, 40],
+    [90, 106, 70],
+    [112, 118, -30],
+    [70, 104, 10],
+    [100, 96, 0],
+    [128, 72, 60],
   ];
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -169,7 +252,15 @@ export function OliveBowl() {
           <ellipse rx="4" ry="2.5" cx="-4" cy="-3" fill="#ffffff" opacity="0.35" />
         </g>
       ))}
-      <line x1="118" y1="80" x2="160" y2="40" stroke="#d9c08a" strokeWidth="3" strokeLinecap="round" />
+      <line
+        x1="118"
+        y1="80"
+        x2="160"
+        y2="40"
+        stroke="#d9c08a"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -217,8 +308,19 @@ export function Sunglasses() {
         <rect x="18" y="28" width="68" height="50" rx="20" fill="#3a2a1c" opacity="0.55" />
         <rect x="122" y="28" width="68" height="50" rx="20" fill="#3a2a1c" opacity="0.55" />
         <path d="M94 40 Q104 32 114 40" stroke="#7a4a22" strokeWidth="6" fill="none" />
-        <path d="M14 30 L34 8 M194 30 L174 8" stroke="#7a4a22" strokeWidth="6" strokeLinecap="round" />
-        <path d="M30 36 Q40 30 52 34" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="3" fill="none" />
+        <path
+          d="M14 30 L34 8 M194 30 L174 8"
+          stroke="#7a4a22"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M30 36 Q40 30 52 34"
+          stroke="#ffffff"
+          strokeOpacity="0.4"
+          strokeWidth="3"
+          fill="none"
+        />
       </g>
     </svg>
   );
@@ -227,9 +329,26 @@ export function Sunglasses() {
 export function Grissini() {
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true">
-      <rect x="40" y="50" width="120" height="110" rx="6" fill="#fdfbf5" transform="rotate(-8 100 105)" />
+      <rect
+        x="40"
+        y="50"
+        width="120"
+        height="110"
+        rx="6"
+        fill="#fdfbf5"
+        transform="rotate(-8 100 105)"
+      />
       {[0, 1, 2, 3].map((i) => (
-        <line key={i} x1={30 + i * 10} y1={60 + i * 18} x2={175 - i * 4} y2={120 + i * 8} stroke="#e2bd7c" strokeWidth="7" strokeLinecap="round" />
+        <line
+          key={i}
+          x1={30 + i * 10}
+          y1={60 + i * 18}
+          x2={175 - i * 4}
+          y2={120 + i * 8}
+          stroke="#e2bd7c"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
       ))}
     </svg>
   );
@@ -239,13 +358,27 @@ export function Grissini() {
 export function DecorLayer() {
   return (
     <div className="decor" aria-hidden="true">
-      <div className="decor-item d-hugo"><Hugo /></div>
-      <div className="decor-item d-orange"><SpritzOrange /></div>
-      <div className="decor-item d-rose"><SpritzRose /></div>
-      <div className="decor-item d-olives"><OliveBowl /></div>
-      <div className="decor-item d-chips"><ChipsBowl /></div>
-      <div className="decor-item d-glasses"><Sunglasses /></div>
-      <div className="decor-item d-grissini"><Grissini /></div>
+      <div className="decor-item d-hugo">
+        <Hugo />
+      </div>
+      <div className="decor-item d-orange">
+        <SpritzOrange />
+      </div>
+      <div className="decor-item d-rose">
+        <SpritzRose />
+      </div>
+      <div className="decor-item d-olives">
+        <OliveBowl />
+      </div>
+      <div className="decor-item d-chips">
+        <ChipsBowl />
+      </div>
+      <div className="decor-item d-glasses">
+        <Sunglasses />
+      </div>
+      <div className="decor-item d-grissini">
+        <Grissini />
+      </div>
     </div>
   );
 }

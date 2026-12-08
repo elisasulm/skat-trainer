@@ -19,7 +19,8 @@ export const SUIT_NAME: Record<DeckStyle, Record<Suit, string>> = {
   deutsch: { kreuz: 'Eichel', pik: 'Grün', herz: 'Rot', karo: 'Schellen' },
 };
 
-const HEART = 'M50 90 C22 68 5 50 5 31 C5 16 16 6 29 6 C39 6 46 12 50 20 C54 12 61 6 71 6 C84 6 95 16 95 31 C95 50 78 68 50 90Z';
+const HEART =
+  'M50 90 C22 68 5 50 5 31 C5 16 16 6 29 6 C39 6 46 12 50 20 C54 12 61 6 71 6 C84 6 95 16 95 31 C95 50 78 68 50 90Z';
 const DIAMOND = 'M50 3 Q66 28 90 50 Q66 72 50 97 Q34 72 10 50 Q34 28 50 3Z';
 const SPADE =
   'M50 4 C40 22 6 40 6 62 C6 76 17 85 29 85 C38 85 44 80 47 74 C46 84 42 91 34 96 L66 96 C58 91 54 84 53 74 C56 80 62 85 71 85 C83 85 94 76 94 62 C94 40 60 22 50 4Z';
@@ -45,7 +46,13 @@ export function SuitShape({ suit, deck, color }: { suit: Suit; deck: DeckStyle; 
         return (
           <g>
             <path d={LEAF} fill={c} />
-            <path d="M50 92 L50 14 M50 40 L30 26 M50 40 L70 26 M50 58 L26 44 M50 58 L74 44" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="3" fill="none" />
+            <path
+              d="M50 92 L50 14 M50 40 L30 26 M50 40 L70 26 M50 58 L26 44 M50 58 L74 44"
+              stroke="#ffffff"
+              strokeOpacity="0.55"
+              strokeWidth="3"
+              fill="none"
+            />
           </g>
         );
       case 'herz':
@@ -84,9 +91,23 @@ export function SuitShape({ suit, deck, color }: { suit: Suit; deck: DeckStyle; 
 }
 
 /** Kleines eigenständiges Symbol, z. B. in Buttons und Texten. */
-export function SuitIcon({ suit, deck, size = 18 }: { suit: Suit; deck: DeckStyle; size?: number }) {
+export function SuitIcon({
+  suit,
+  deck,
+  size = 18,
+}: {
+  suit: Suit;
+  deck: DeckStyle;
+  size?: number;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={{ verticalAlign: '-0.15em' }}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      style={{ verticalAlign: '-0.15em' }}
+    >
       <SuitShape suit={suit} deck={deck} />
     </svg>
   );

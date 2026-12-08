@@ -40,5 +40,7 @@ export const TEMPO_MS: Record<Tempo, { move: number; trick: number }> = {
 /** Im Lernmodus „alles“ bleibt Zeit zum Lesen der Kommentare. */
 export function tempoFor(tempo: Tempo, mode: CoachMode): { move: number; trick: number } {
   const base = TEMPO_MS[tempo];
-  return mode === 'alles' ? { move: Math.max(base.move, 1400), trick: Math.max(base.trick, 2200) } : base;
+  return mode === 'alles'
+    ? { move: Math.max(base.move, 1400), trick: Math.max(base.trick, 2200) }
+    : base;
 }
