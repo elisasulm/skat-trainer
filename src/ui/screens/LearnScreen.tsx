@@ -6,19 +6,23 @@ import { LEARNING_GAMES, type LearningGame } from '../../lessons/learningGames';
 import type { LearnProgress } from '../../storage/db';
 import { useState } from 'react';
 import { GlossaryDialog } from '../game/GlossaryDialog';
+import { CheatSheet } from '../game/CheatSheet';
 import { Marble } from '../table/Decor';
+import type { DeckStyle } from '../cards/suits';
 
 interface Props {
   progress: LearnProgress;
   onOpenChapter: (index: number) => void;
   onPlay: (g: LearningGame) => void;
   onBack: () => void;
+  deck?: DeckStyle;
 }
 
-export function LearnScreen({ progress, onOpenChapter, onPlay, onBack }: Props) {
+export function LearnScreen({ progress, onOpenChapter, onPlay, onBack, deck }: Props) {
   const nextChapter = CHAPTERS.findIndex((c) => !progress.chapters.includes(c.id));
   const allDone = nextChapter === -1;
   const [lexikon, setLexikon] = useState(false);
+  const [spick, setSpick] = useState(false);
   return (
     <div className="start-screen">
       <Marble calm />
@@ -75,6 +79,10 @@ export function LearnScreen({ progress, onOpenChapter, onPlay, onBack }: Props) 
           </div>
         </section>
 
+        <button className="btn wide" onClick={() => setSpick(true)}>
+          Spickzettel: Kartenwerte und Reizformel
+        </button>
+
         <button className="btn wide" onClick={() => setLexikon(true)}>
           Lexikon: alle Begriffe und der Sinn des Spiels
         </button>
@@ -83,6 +91,7 @@ export function LearnScreen({ progress, onOpenChapter, onPlay, onBack }: Props) 
           Zurück zum Start
         </button>
       </div>
+      {spick && <CheatSheet onClose={() => setSpick(false)} deck={deck} />}
       {lexikon && <GlossaryDialog onClose={() => setLexikon(false)} />}
     </div>
   );

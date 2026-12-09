@@ -6,16 +6,19 @@ import { useEffect, useRef, useState } from 'react';
 import { GLOSSARY, type LogEntry } from '../../engine/coach';
 import type { GameAction } from '../../engine/game';
 import { GlossaryDialog } from './GlossaryDialog';
+import { CheatSheet } from './CheatSheet';
 import { LinkedText } from './LinkedText';
 import type { Coach } from './useCoach';
+import type { DeckStyle } from '../cards/suits';
 
 interface Props {
   coach: Coach;
   /** Tipp ausführen (nur, wenn du gerade dran bist). */
   onApply?: (a: GameAction) => void;
+  deck?: DeckStyle;
 }
 
-export function CoachPanel({ coach, onApply }: Props) {
+export function CoachPanel({ coach, onApply, deck }: Props) {
   const { tip, log, judgements, naming } = coach;
   // Am Handy ist wenig Platz: Begründung zuerst eingeklappt.
   const [whyOpen, setWhyOpen] = useState(
@@ -24,6 +27,7 @@ export function CoachPanel({ coach, onApply }: Props) {
   const [term, setTerm] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [lexikon, setLexikon] = useState(false);
+  const [spick, setSpick] = useState(false);
   const showTerm = (t: string) => setTerm((cur) => (cur === t ? null : t));
   const logRef = useRef<HTMLOListElement>(null);
 
@@ -117,6 +121,9 @@ export function CoachPanel({ coach, onApply }: Props) {
           <div className="coach-log-head">
             <span>Verlauf</span>
             <span className="coach-log-tools">
+              <button className="link-btn" onClick={() => setSpick(true)}>
+                Spickzettel
+              </button>
               <button className="link-btn" onClick={() => setLexikon(true)}>
                 Lexikon
               </button>
@@ -134,6 +141,7 @@ export function CoachPanel({ coach, onApply }: Props) {
           </ol>
         </div>
       )}
+      {spick && <CheatSheet onClose={() => setSpick(false)} deck={deck} />}
       {lexikon && <GlossaryDialog onClose={() => setLexikon(false)} focus={term ?? undefined} />}
     </aside>
   );

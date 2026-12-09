@@ -51,6 +51,10 @@ export function cardLabel(card: CardT, deck: DeckStyle): string {
   return `${SUIT_NAME[deck][card.suit]} ${RANK_NAME[deck][card.rank]}`;
 }
 
+export function rankName(rank: Rank, deck: DeckStyle): string {
+  return RANK_NAME[deck][rank];
+}
+
 export function rankLabel(rank: Rank, deck: DeckStyle): string {
   return RANK_LABEL[deck][rank];
 }

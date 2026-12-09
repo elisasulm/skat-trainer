@@ -106,6 +106,7 @@ export function App() {
         }}
         onPlay={playLearningGame}
         onBack={() => setScreen('start')}
+        deck={settings.deck}
       />
     );
   }

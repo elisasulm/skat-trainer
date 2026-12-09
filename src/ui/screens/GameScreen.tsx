@@ -183,7 +183,11 @@ export function GameScreen({ g, settings, onMenu }: Props) {
         {showLast && <p className="status small">Letzter Stich. Tippen zum Schließen.</p>}
       </main>
 
-      <CoachPanel coach={coach} onApply={g.myActions.length > 0 ? applyTip : undefined} />
+      <CoachPanel
+        coach={coach}
+        deck={deck}
+        onApply={g.myActions.length > 0 ? applyTip : undefined}
+      />
 
       <section className="bottom">
         <div className="me-line">
