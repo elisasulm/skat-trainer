@@ -74,12 +74,15 @@ export function declaration(
 /** Prüft eine Ansage. Liefert eine Fehlermeldung oder null, wenn alles stimmt. */
 export function validateDeclaration(d: Declaration): string | null {
   if (d.type.kind === 'null') {
-    if (d.schneiderAngesagt || d.schwarzAngesagt) return 'Im Nullspiel gibt es kein Schneider oder Schwarz';
+    if (d.schneiderAngesagt || d.schwarzAngesagt)
+      return 'Im Nullspiel gibt es kein Schneider oder Schwarz';
     return null;
   }
   if (d.schneiderAngesagt && !d.hand) return 'Schneider ansagen geht nur im Handspiel';
-  if (d.schwarzAngesagt && !d.schneiderAngesagt) return 'Schwarz angesagt schließt Schneider angesagt ein';
-  if (d.ouvert && !(d.hand && d.schwarzAngesagt)) return 'Ouvert geht nur als Hand mit Schwarz angesagt';
+  if (d.schwarzAngesagt && !d.schneiderAngesagt)
+    return 'Schwarz angesagt schließt Schneider angesagt ein';
+  if (d.ouvert && !(d.hand && d.schwarzAngesagt))
+    return 'Ouvert geht nur als Hand mit Schwarz angesagt';
   return null;
 }
 

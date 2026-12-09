@@ -5,11 +5,13 @@ import { declarationName, explainResult } from './explain';
 
 describe('Ergebnis erklären', () => {
   it('nennt das Spiel verständlich', () => {
-    expect(declarationName(declaration({ kind: 'farbe', trump: 'kreuz' }, { hand: true }))).toBe('Kreuz Hand');
-    expect(declarationName(declaration({ kind: 'null' }, { ouvert: true }))).toBe('Null ouvert');
-    expect(declarationName(declaration({ kind: 'grand' }, { hand: true, schneiderAngesagt: true }))).toBe(
-      'Grand Hand, Schneider angesagt',
+    expect(declarationName(declaration({ kind: 'farbe', trump: 'kreuz' }, { hand: true }))).toBe(
+      'Kreuz Hand',
     );
+    expect(declarationName(declaration({ kind: 'null' }, { ouvert: true }))).toBe('Null ouvert');
+    expect(
+      declarationName(declaration({ kind: 'grand' }, { hand: true, schneiderAngesagt: true })),
+    ).toBe('Grand Hand, Schneider angesagt');
   });
 
   it('zerlegt den Spielwert in seine Stufen', () => {

@@ -91,7 +91,9 @@ describe('Spielablauf', () => {
     expect(s.result?.kind).toBe('normal');
     if (s.result?.kind !== 'normal') return;
     // Augen des Alleinspielers enthalten den Skat (♦8 ♦7 = 0 Augen hier)
-    expect(s.result.declarerPoints).toBe(sumPoints(s.tricks.filter((t) => t.winner === 0).flatMap((t) => t.cards)));
+    expect(s.result.declarerPoints).toBe(
+      sumPoints(s.tricks.filter((t) => t.winner === 0).flatMap((t) => t.cards)),
+    );
   });
 
   it('ohne Hand ansagen geht nur nach Aufnehmen des Skats', () => {
@@ -264,7 +266,9 @@ describe('Simulation: zufällige Spiele verletzen nie die Regeln', () => {
       if (r.kind === 'normal') {
         if (r.declaration.type.kind !== 'null') {
           expect(end.tricks).toHaveLength(10);
-          const opp = sumPoints(end.tricks.filter((t) => t.winner !== r.declarer).flatMap((t) => t.cards));
+          const opp = sumPoints(
+            end.tricks.filter((t) => t.winner !== r.declarer).flatMap((t) => t.cards),
+          );
           expect(r.declarerPoints + opp).toBe(120);
         }
       } else if (r.kind === 'ramsch') {

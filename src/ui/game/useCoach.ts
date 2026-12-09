@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildLog,
+  scoreLine,
   FRENCH_NAMING,
   GERMAN_NAMING,
   tipFor,
@@ -27,6 +28,8 @@ export interface Coach {
   judgements: Record<number, Judgement>;
   names: Names;
   naming: Naming;
+  /** Laufender Augenstand während des Spiels. */
+  score?: string;
 }
 
 export function useCoach(g: SkatGame, settings: Settings): Coach {
@@ -73,5 +76,6 @@ export function useCoach(g: SkatGame, settings: Settings): Coach {
     }
   }, [log, g.start, names, german]);
 
-  return { mode, tip, log, judgements, names, naming };
+  const score = mode === 'aus' ? undefined : scoreLine(g.game, names);
+  return { mode, tip, log, judgements, names, naming, score };
 }

@@ -1,5 +1,11 @@
 /** Spielt ein Zufallsspiel und druckt alle Tipps und Kommentare (zum Prüfen der Texte). */
-import { applyAction, createGame, currentActor, legalActions, playerView } from '../src/engine/game';
+import {
+  applyAction,
+  createGame,
+  currentActor,
+  legalActions,
+  playerView,
+} from '../src/engine/game';
 import { chooseAction } from '../src/engine/ai';
 import { createRng } from '../src/engine/rng';
 import { commentAction, FRENCH_NAMING, tipFor, trickSummary } from '../src/engine/coach';

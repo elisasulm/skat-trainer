@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { GLOSSARY, type LogEntry } from '../../engine/coach';
 import type { GameAction } from '../../engine/game';
+import { GlossaryDialog } from './GlossaryDialog';
+import { LinkedText } from './LinkedText';
 import type { Coach } from './useCoach';
 
 interface Props {
@@ -21,6 +23,8 @@ export function CoachPanel({ coach, onApply }: Props) {
   );
   const [term, setTerm] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [lexikon, setLexikon] = useState(false);
+  const showTerm = (t: string) => setTerm((cur) => (cur === t ? null : t));
   const logRef = useRef<HTMLOListElement>(null);
 
   // Neueste Einträge sichtbar halten
@@ -41,6 +45,7 @@ export function CoachPanel({ coach, onApply }: Props) {
     if (e.kind === 'karte') return `log-mine verdict-${judgements[e.index]?.verdict ?? 'offen'}`;
     if (e.kind === 'eigene') return `log-mine ${e.followedTip ? 'verdict-gut' : 'verdict-ok'}`;
     if (e.kind === 'stich') return `log-trick ${e.mine ? 'mine' : ''}`;
+    if (e.kind === 'phase') return 'log-phase';
     return 'log-comment';
   };
 
@@ -52,7 +57,9 @@ export function CoachPanel({ coach, onApply }: Props) {
             <span className="coach-badge" aria-hidden>
               💡
             </span>
-            <strong className="coach-headline">{tip.headline}</strong>
+            <strong className="coach-headline">
+              <LinkedText text={tip.headline} onTerm={showTerm} />
+            </strong>
             <button
               className="link-btn"
               onClick={() => setWhyOpen((v) => !v)}
@@ -64,7 +71,9 @@ export function CoachPanel({ coach, onApply }: Props) {
           {whyOpen && tip.why.length > 0 && (
             <ul className="coach-why">
               {tip.why.map((w) => (
-                <li key={w}>{w}</li>
+                <li key={w}>
+                  <LinkedText text={w} onTerm={showTerm} />
+                </li>
               ))}
             </ul>
           )}
@@ -74,7 +83,7 @@ export function CoachPanel({ coach, onApply }: Props) {
                 <button
                   key={t}
                   className={`term-chip ${term === t ? 'on' : ''}`}
-                  onClick={() => setTerm(term === t ? null : t)}
+                  onClick={() => showTerm(t)}
                 >
                   {t}
                 </button>
@@ -89,31 +98,43 @@ export function CoachPanel({ coach, onApply }: Props) {
               </button>
             )}
           </div>
-          {term && (
-            <p className="term-text">
-              <strong>{term}:</strong> {GLOSSARY[term]}
-            </p>
-          )}
         </div>
       )}
+
+      {term && (
+        <p className="term-text" role="status">
+          <strong>{term}:</strong> {GLOSSARY[term]}{' '}
+          <button className="link-btn" onClick={() => setTerm(null)}>
+            schließen
+          </button>
+        </p>
+      )}
+
+      {coach.score && <p className="coach-score">{coach.score}</p>}
 
       {log.length > 0 && (
         <div className="coach-log-wrap">
           <div className="coach-log-head">
             <span>Verlauf</span>
-            <button className="link-btn coach-expand" onClick={() => setExpanded((v) => !v)}>
-              {expanded ? 'kleiner' : 'alles zeigen'}
-            </button>
+            <span className="coach-log-tools">
+              <button className="link-btn" onClick={() => setLexikon(true)}>
+                Lexikon
+              </button>
+              <button className="link-btn coach-expand" onClick={() => setExpanded((v) => !v)}>
+                {expanded ? 'kleiner' : 'alles zeigen'}
+              </button>
+            </span>
           </div>
           <ol className="coach-log" ref={logRef} aria-live="polite">
             {log.map((e) => (
               <li key={`${e.index}-${e.kind}`} className={entryClass(e)}>
-                {entryText(e)}
+                <LinkedText text={entryText(e)} onTerm={showTerm} />
               </li>
             ))}
           </ol>
         </div>
       )}
+      {lexikon && <GlossaryDialog onClose={() => setLexikon(false)} focus={term ?? undefined} />}
     </aside>
   );
 }

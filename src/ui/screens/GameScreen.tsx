@@ -6,6 +6,7 @@ import { currentActor, gameTypeOf, type GameAction } from '../../engine/game';
 import { totals } from '../../engine/sheet';
 import type { Card, Seat } from '../../engine/types';
 import { ActionPanel } from '../game/ActionPanel';
+import { resultExplanation } from '../../engine/coach';
 import { CoachPanel } from '../game/CoachPanel';
 import { useCoach } from '../game/useCoach';
 import { ResultDialog } from '../game/ResultDialog';
@@ -224,6 +225,11 @@ export function GameScreen({ g, settings, onMenu }: Props) {
           finished={g.sheetFinished}
           onNext={g.nextGame}
           onShowSheet={() => setShowSheet(true)}
+          explanation={
+            coach.mode === 'aus'
+              ? undefined
+              : resultExplanation(game, coach.names, coach.naming, lastEntry.bock)
+          }
         />
       )}
       {showSheet && (

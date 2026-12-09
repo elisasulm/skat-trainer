@@ -6,6 +6,8 @@ import { cardKey, cards, containsCard, sameCard } from '../../engine/cards';
 import type { Card } from '../../engine/types';
 import type { Chapter, Step } from '../../lessons/chapters';
 import { correctCards, winningCard } from '../../lessons/exercise';
+import { GLOSSARY } from '../../engine/coach';
+import { LinkedText } from '../game/LinkedText';
 import { CardFace } from '../cards/Card';
 import type { DeckStyle } from '../cards/suits';
 import { Marble } from '../table/Decor';
@@ -25,6 +27,7 @@ type Answer = { option: number } | { card: Card } | null;
 export function ChapterView({ chapter, number, deck, onDone, onBack }: Props) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer>(null);
+  const [term, setTerm] = useState<string | null>(null);
   const step = chapter.steps[index]!;
   const last = index === chapter.steps.length - 1;
   const needsAnswer = step.kind !== 'text';
@@ -32,6 +35,7 @@ export function ChapterView({ chapter, number, deck, onDone, onBack }: Props) {
 
   const next = () => {
     setAnswer(null);
+    setTerm(null);
     if (last) onDone();
     else setIndex(index + 1);
   };
@@ -58,7 +62,15 @@ export function ChapterView({ chapter, number, deck, onDone, onBack }: Props) {
         </div>
 
         <h2>{step.title}</h2>
-        <StepBody step={step} deck={deck} answer={answer} setAnswer={setAnswer} />
+        <StepBody step={step} deck={deck} answer={answer} setAnswer={setAnswer} onTerm={setTerm} />
+        {term && (
+          <p className="term-text" role="status">
+            <strong>{term}:</strong> {GLOSSARY[term]}{' '}
+            <button className="link-btn" onClick={() => setTerm(null)}>
+              schließen
+            </button>
+          </p>
+        )}
 
         {needsAnswer && answer && (
           <div className={`feedback ${correct ? 'right' : 'wrong'}`} role="status">
@@ -128,11 +140,13 @@ function StepBody({
   deck,
   answer,
   setAnswer,
+  onTerm,
 }: {
   step: Step;
   deck: DeckStyle;
   answer: Answer;
   setAnswer: (a: Answer) => void;
+  onTerm: (t: string) => void;
 }) {
   switch (step.kind) {
     case 'text':
@@ -141,7 +155,7 @@ function StepBody({
           {step.cards && <CardRow list={cards(step.cards)} deck={deck} />}
           {step.body.map((p) => (
             <p key={p} className="lesson-text">
-              {p}
+              <LinkedText text={p} onTerm={onTerm} />
             </p>
           ))}
         </>

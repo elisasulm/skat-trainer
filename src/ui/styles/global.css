@@ -1319,3 +1319,102 @@ h3 {
 .lesson-hand.wrong .hand-card.selected .card {
   filter: drop-shadow(0 0 2px var(--minus)) drop-shadow(0 0 8px var(--minus));
 }
+
+/* Fachbegriffe zum Antippen */
+.term-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.term-link:hover,
+.term-link:focus-visible {
+  color: var(--accent);
+}
+.coach > .term-text {
+  margin: 0;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--paper-line);
+  animation: pop 0.15s ease;
+}
+.coach-score {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.coach-log-tools {
+  display: flex;
+  gap: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.coach-log .log-phase {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Lexikon */
+.dialog.glossary {
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  text-align: left;
+}
+.brief {
+  padding-left: 1.3em;
+  line-height: 1.5;
+}
+.brief li + li {
+  margin-top: 4px;
+}
+.glossary-list {
+  margin: 10px 0;
+}
+.glossary-list > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+.glossary-list > div.focus {
+  background: var(--tip-soft);
+  border-radius: 8px;
+  padding-inline: 8px;
+}
+.glossary-list dt {
+  font-weight: 700;
+}
+.glossary-list dd {
+  margin: 2px 0 0;
+  line-height: 1.45;
+}
+
+/* Rechnung im Ergebnisfenster */
+.result-explain {
+  text-align: left;
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+.result-explain summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.result-explain ol {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  line-height: 1.45;
+}
+.result-explain li + li {
+  margin-top: 4px;
+}

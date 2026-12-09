@@ -47,7 +47,9 @@ describe('Positionen', () => {
 
 describe('Reizablauf', () => {
   // Geber 2: Vorhand 0, Mittelhand 1, Hinterhand 2
-  const V = 0, M = 1, H = 2;
+  const V = 0,
+    M = 1,
+    H = 2;
 
   it('Mittelhand sagt zuerst, Vorhand hört', () => {
     const s = createBidding(2);
@@ -134,7 +136,10 @@ describe('Reizablauf', () => {
   });
 
   it('protokolliert alle Gebote', () => {
-    const s = run(2, [{ type: 'sagen', seat: M, value: 18 }, { type: 'passen', seat: V }]);
+    const s = run(2, [
+      { type: 'sagen', seat: M, value: 18 },
+      { type: 'passen', seat: V },
+    ]);
     expect(s.history).toHaveLength(2);
   });
 });

@@ -9,7 +9,15 @@
  */
 export { tipFor, commentAction } from './tips';
 export { judgeCard, judgePlay, trickSummary } from './play';
-export { GLOSSARY } from './glossary';
+export { GLOSSARY, GAME_IN_BRIEF, findTerms } from './glossary';
+export {
+  gameStartText,
+  phaseText,
+  pointsFormula,
+  resultExplanation,
+  scoreLine,
+  trickExplanation,
+} from './narrate';
 export { buildLog, type LogEntry, type CoachMode } from './log';
 export { trumpExplanation, valueExplanation } from './decisions';
 export { FRENCH_NAMING, GERMAN_NAMING, type Naming } from './naming';

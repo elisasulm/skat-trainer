@@ -49,7 +49,11 @@ const sameDecl = (a: Declaration, b: Declaration) =>
   a.schneiderAngesagt === b.schneiderAngesagt &&
   a.schwarzAngesagt === b.schwarzAngesagt;
 
-export function chooseAction(view: PlayerView, legal: readonly GameAction[], opts: AiOptions): GameAction {
+export function chooseAction(
+  view: PlayerView,
+  legal: readonly GameAction[],
+  opts: AiOptions,
+): GameAction {
   if (legal.length === 0) throw new Error('Keine Aktion möglich');
   if (legal.length === 1) return legal[0]!;
   const style = opts.style ?? NEUTRAL_STYLE;
@@ -71,18 +75,31 @@ export function chooseAction(view: PlayerView, legal: readonly GameAction[], opt
   }
 }
 
-function chooseBid(view: PlayerView, legal: readonly GameAction[], level: AiLevel, style: AiStyle): GameAction {
+function chooseBid(
+  view: PlayerView,
+  legal: readonly GameAction[],
+  level: AiLevel,
+  style: AiStyle,
+): GameAction {
   const turn = whoseTurn(view.bidding)!;
   const max = maxBidFor(view.hand, level, style);
   const pass = legal.find((a) => a.type === 'reizen' && a.bid.type === 'passen')!;
   if (turn.role === 'hoeren') {
-    return turn.value <= max ? legal.find((a) => a.type === 'reizen' && a.bid.type === 'hoeren')! : pass;
+    return turn.value <= max
+      ? legal.find((a) => a.type === 'reizen' && a.bid.type === 'hoeren')!
+      : pass;
   }
   const say = legal.find((a) => a.type === 'reizen' && a.bid.type === 'sagen');
-  return say && say.type === 'reizen' && say.bid.type === 'sagen' && say.bid.value <= max ? say : pass;
+  return say && say.type === 'reizen' && say.bid.type === 'sagen' && say.bid.value <= max
+    ? say
+    : pass;
 }
 
-function chooseHandOrSkat(view: PlayerView, legal: readonly GameAction[], level: AiLevel): GameAction {
+function chooseHandOrSkat(
+  view: PlayerView,
+  legal: readonly GameAction[],
+  level: AiLevel,
+): GameAction {
   const take = legal.find((a) => a.type === 'skatAufnehmen')!;
   const bid = view.bid ?? 18;
   const best = evaluateHand(view.hand)[0]!;
@@ -103,13 +120,11 @@ function chooseHandOrSkat(view: PlayerView, legal: readonly GameAction[], level:
   return take;
 }
 
-
 function chooseDiscardAction(view: PlayerView, legal: readonly GameAction[]): GameAction {
   const choice = chooseDiscard(view.hand, view.bid ?? 18);
   const found = legal.find(
     (a) =>
-      a.type === 'druecken' &&
-      a.cards.every((c) => choice.discard.some((d) => sameCard(c, d))),
+      a.type === 'druecken' && a.cards.every((c) => choice.discard.some((d) => sameCard(c, d))),
   );
   return found ?? legal[0]!;
 }
@@ -137,7 +152,8 @@ function chooseDeclaration(view: PlayerView, legal: readonly GameAction[]): Game
     if (d.ouvert || d.schneiderAngesagt) continue;
     const twelve = [...view.hand, ...pushed];
     const value = valueWith12(d.type, twelve);
-    const score = selectionScore(scoreAfterDiscard(view.hand, pushed, d.type), value) - (value < bid ? 50 : 0);
+    const score =
+      selectionScore(scoreAfterDiscard(view.hand, pushed, d.type), value) - (value < bid ? 50 : 0);
     if (!best || score > best.score) best = { a, score };
   }
   return best?.a ?? legal[0]!;
@@ -151,12 +167,16 @@ function chooseKontra(view: PlayerView, legal: readonly GameAction[], level: AiL
   if (type.kind === 'null') return no;
   if (view.seat === view.declarer) {
     // Re nur mit sehr starkem Blatt
-    const e = evaluateHand(view.hand, [...view.hand, ...(view.pushed ?? [])]).find((x) => sameType(x.type, type));
+    const e = evaluateHand(view.hand, [...view.hand, ...(view.pushed ?? [])]).find((x) =>
+      sameType(x.type, type),
+    );
     return e && e.strength >= e.threshold + 3 ? yes : no;
   }
   // Kontra: viele hohe Trümpfe und Asse gegen den Alleinspieler
   const trumps = view.hand.filter((c) => isTrump(c, type));
-  const highJacks = view.hand.filter((c) => c.rank === 'B' && (c.suit === 'kreuz' || c.suit === 'pik')).length;
+  const highJacks = view.hand.filter(
+    (c) => c.rank === 'B' && (c.suit === 'kreuz' || c.suit === 'pik'),
+  ).length;
   const aces = view.hand.filter((c) => c.rank === 'A' && !isTrump(c, type)).length;
   return trumps.length >= 4 && highJacks >= 1 && aces >= 2 ? yes : no;
 }

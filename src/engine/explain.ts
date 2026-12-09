@@ -6,7 +6,10 @@ import type { Declaration, GameType, Suit } from './types';
 
 const SUIT_TITLE = { kreuz: 'Kreuz', pik: 'Pik', herz: 'Herz', karo: 'Karo' } as const;
 
-export function gameTypeName(t: GameType, suitName: (s: Suit) => string = (s) => SUIT_TITLE[s]): string {
+export function gameTypeName(
+  t: GameType,
+  suitName: (s: Suit) => string = (s) => SUIT_TITLE[s],
+): string {
   if (t.kind === 'farbe') return suitName(t.trump);
   return t.kind === 'grand' ? 'Grand' : 'Null';
 }
@@ -73,12 +76,18 @@ export function explainResult(input: GameEndInput): ResultExplanation {
     );
     formula += ` → überreizt, gewertet ${ev.value}`;
   } else if (!ev.won) {
-    if (d.schwarzAngesagt && input.declarerTricks < 10) notes.push('Schwarz war angesagt, aber die Gegner haben einen Stich.');
-    else if (d.schneiderAngesagt && opp > 30) notes.push(`Schneider war angesagt, aber die Gegner haben ${opp} Augen.`);
+    if (d.schwarzAngesagt && input.declarerTricks < 10)
+      notes.push('Schwarz war angesagt, aber die Gegner haben einen Stich.');
+    else if (d.schneiderAngesagt && opp > 30)
+      notes.push(`Schneider war angesagt, aber die Gegner haben ${opp} Augen.`);
     else notes.push(`Der Alleinspieler hat nur ${input.declarerPoints} Augen (nötig sind 61).`);
   }
   if (ev.schneider && !d.schneiderAngesagt) {
-    notes.push(input.declarerPoints <= 30 ? 'Der Alleinspieler ist Schneider.' : 'Die Gegner sind Schneider.');
+    notes.push(
+      input.declarerPoints <= 30
+        ? 'Der Alleinspieler ist Schneider.'
+        : 'Die Gegner sind Schneider.',
+    );
   }
   return { won: ev.won, value: ev.value, steps, formula, notes };
 }

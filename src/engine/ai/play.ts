@@ -74,12 +74,16 @@ const highest = (list: readonly Card[], type: GameType) => [...list].sort(byLow(
 
 /** Wenigste Augen, bei Gleichstand die schwächste Karte. */
 function cheapest(list: readonly Card[], type: GameType): Card {
-  return [...list].sort((a, b) => cardPoints(a) - cardPoints(b) || strength(a, type) - strength(b, type))[0]!;
+  return [...list].sort(
+    (a, b) => cardPoints(a) - cardPoints(b) || strength(a, type) - strength(b, type),
+  )[0]!;
 }
 
 /** Meiste Augen, bei Gleichstand die schwächste Karte (zum Schmieren). */
 function richest(list: readonly Card[], type: GameType): Card {
-  return [...list].sort((a, b) => cardPoints(b) - cardPoints(a) || strength(a, type) - strength(b, type))[0]!;
+  return [...list].sort(
+    (a, b) => cardPoints(b) - cardPoints(a) || strength(a, type) - strength(b, type),
+  )[0]!;
 }
 
 /** Würde `card` den bisherigen Stich gewinnen? */
@@ -121,9 +125,13 @@ function canBeBeaten(ctx: PlayContext, trick: readonly Card[], after: readonly S
     const leadSuit = effectiveSuit(trick[0]!, type);
     const voids = k.voids[seat];
     const possible = k.unknown.filter((c) => !voids.has(effectiveSuit(c, type)));
-    if (possible.some((c) => effectiveSuit(c, type) === effectiveSuit(best, type) && beats(c))) return true;
+    if (possible.some((c) => effectiveSuit(c, type) === effectiveSuit(best, type) && beats(c)))
+      return true;
     // Stechen mit Trumpf ist möglich, wenn der Spieler die Farbe nicht hat (oder haben könnte)
-    if (leadSuit !== 'trumpf' && possible.some((c) => effectiveSuit(c, type) === 'trumpf' && beats(c))) {
+    if (
+      leadSuit !== 'trumpf' &&
+      possible.some((c) => effectiveSuit(c, type) === 'trumpf' && beats(c))
+    ) {
       return true;
     }
   }
@@ -139,7 +147,8 @@ export function decidePlay(ctx: PlayContext): PlayDecision {
   const { view, type, legal } = ctx;
   if (legal.length === 1) return d(legal[0]!, 'einzige-karte');
   if (view.ramsch) return playRamsch(ctx);
-  if (type.kind === 'null') return view.declarer === view.seat ? playNullDeclarer(ctx) : playNullDefender(ctx);
+  if (type.kind === 'null')
+    return view.declarer === view.seat ? playNullDeclarer(ctx) : playNullDefender(ctx);
   return view.declarer === view.seat ? playDeclarer(ctx) : playDefender(ctx);
 }
 
@@ -155,13 +164,17 @@ function playDeclarer(ctx: PlayContext): PlayDecision {
   if (trick.length === 0) {
     // 1. Trumpf ziehen, solange Gegner Trümpfe haben und wir mehr haben
     const outstanding = ctx.hands
-      ? ctx.hands.flatMap((h, s) => (s === view.seat ? [] : h)).filter((c) => effectiveSuit(c, type) === 'trumpf').length
+      ? ctx.hands
+          .flatMap((h, s) => (s === view.seat ? [] : h))
+          .filter((c) => effectiveSuit(c, type) === 'trumpf').length
       : k.trumpsOutstanding.length;
     if (outstanding > 0 && trumps.length > 0 && trumps.length >= outstanding) {
       const top = highest(trumps, type);
       if (!canBeBeaten(ctx, [top], seatsAfterMe(view))) return d(top, 'trumpf-ziehen-sicher');
       // Hohen Trumpf der Gegner herauslocken: kleinen Trumpf spielen
-      return trumps.length >= 3 ? d(lowest(trumps, type), 'trumpf-ziehen-locken') : d(top, 'trumpf-ziehen');
+      return trumps.length >= 3
+        ? d(lowest(trumps, type), 'trumpf-ziehen-locken')
+        : d(top, 'trumpf-ziehen');
     }
     // 2. Sichere Stiche in Nebenfarben abziehen
     const sideWinners = legal.filter(
@@ -198,14 +211,17 @@ function playDefender(ctx: PlayContext): PlayDecision {
     );
     if (cashable.length > 0) return d(richest(cashable, type), 'gegner-ass-abziehen');
     // Kurzer Weg (Alleinspieler direkt nach mir): lange Farbe. Langer Weg: kurze Farbe.
-    const declarerNext = ((view.seat + 1) % 3) === declarer;
+    const declarerNext = (view.seat + 1) % 3 === declarer;
     const bySuit = groupBySuit(pool, type);
     const suits = [...bySuit.entries()].sort((a, b) =>
       declarerNext ? b[1].length - a[1].length : a[1].length - b[1].length,
     );
     const chosen = suits[0]![1];
     // Aus der gewählten Farbe: nie eine blanke Zehn anspielen, sonst klein
-    return d(cheapest(chosen, type), declarerNext ? 'kurzer-weg-lange-farbe' : 'langer-weg-kurze-farbe');
+    return d(
+      cheapest(chosen, type),
+      declarerNext ? 'kurzer-weg-lange-farbe' : 'langer-weg-kurze-farbe',
+    );
   }
 
   return followGeneric(ctx, (seat) => seat !== declarer);
@@ -238,7 +254,8 @@ function followGeneric(ctx: PlayContext, isFriend: (s: Seat) => boolean): PlayDe
       // Billig gewinnen, aber Augen mitnehmen: lieber die Zehn als das Ass, wenn beide sicher
       const best = [...safe].sort(
         (a, b) =>
-          (effectiveSuit(a, type) === 'trumpf' ? 1 : 0) - (effectiveSuit(b, type) === 'trumpf' ? 1 : 0) ||
+          (effectiveSuit(a, type) === 'trumpf' ? 1 : 0) -
+            (effectiveSuit(b, type) === 'trumpf' ? 1 : 0) ||
           (trickPoints > 0 ? cardPoints(b) - cardPoints(a) : cardPoints(a) - cardPoints(b)) ||
           strength(a, type) - strength(b, type),
       )[0]!;
@@ -286,7 +303,7 @@ function playNullDefender(ctx: PlayContext): PlayDecision {
   const declarer = view.declarer!;
   if (trick.length === 0) return d(lowest(legal, type), 'null-gegner-niedrig');
   const winnerSeat = currentWinnerSeat(view, type)!;
-  const declarerPlayed = trick.length > ((declarer - view.currentTrick.leader + 3) % 3);
+  const declarerPlayed = trick.length > (declarer - view.currentTrick.leader + 3) % 3;
   if (declarerPlayed) {
     // Alleinspieler liegt vorn: drunter bleiben, damit er den Stich behält
     if (winnerSeat === declarer) {
@@ -327,4 +344,3 @@ export function choosePlayBeginner(ctx: PlayContext): Card {
   if (type.kind !== 'null' && !view.ramsch && winning.length > 0) return highest(winning, type);
   return lowest(legal, type);
 }
-

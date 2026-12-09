@@ -86,12 +86,22 @@ describe('Spielwert gewonnener Spiele', () => {
   const won = { declarerPoints: 70, declarerTricks: 6 };
 
   it('Kreuz mit 2: (2 + 1) × 12 = 36', () => {
-    const r = evaluateGame({ declaration: declaration(kreuz), declarerCards: mit2, bid: 18, ...won });
+    const r = evaluateGame({
+      declaration: declaration(kreuz),
+      declarerCards: mit2,
+      bid: 18,
+      ...won,
+    });
     expect(r).toMatchObject({ won: true, value: 36, multiplier: 3, ueberreizt: false });
   });
 
   it('Pik ohne 3: (3 + 1) × 11 = 44', () => {
-    const r = evaluateGame({ declaration: declaration(pik), declarerCards: ohne3, bid: 18, ...won });
+    const r = evaluateGame({
+      declaration: declaration(pik),
+      declarerCards: ohne3,
+      bid: 18,
+      ...won,
+    });
     expect(r.value).toBe(44);
   });
 
@@ -179,7 +189,12 @@ describe('Spielwert gewonnener Spiele', () => {
   });
 
   it('61 Augen gewinnen, 60 verlieren', () => {
-    const base = { declaration: declaration(kreuz), declarerCards: mit1, bid: 18, declarerTricks: 5 };
+    const base = {
+      declaration: declaration(kreuz),
+      declarerCards: mit1,
+      bid: 18,
+      declarerTricks: 5,
+    };
     expect(evaluateGame({ ...base, declarerPoints: 61 }).won).toBe(true);
     expect(evaluateGame({ ...base, declarerPoints: 60 }).won).toBe(false);
   });
@@ -283,7 +298,13 @@ describe('Nullspiele', () => {
   const any12 = mit1;
   it('feste Werte: 23, 35, 46, 59', () => {
     const v = (d: Declaration) =>
-      evaluateGame({ declaration: d, declarerCards: any12, bid: 18, declarerPoints: 0, declarerTricks: 0 }).value;
+      evaluateGame({
+        declaration: d,
+        declarerCards: any12,
+        bid: 18,
+        declarerPoints: 0,
+        declarerTricks: 0,
+      }).value;
     expect(v(declaration(nul))).toBe(23);
     expect(v(declaration(nul, { hand: true }))).toBe(35);
     expect(v(declaration(nul, { ouvert: true }))).toBe(46);
@@ -291,7 +312,12 @@ describe('Nullspiele', () => {
   });
 
   it('gewonnen ohne Stich, verloren mit dem ersten Stich', () => {
-    const base = { declaration: declaration(nul), declarerCards: any12, bid: 23, declarerPoints: 0 };
+    const base = {
+      declaration: declaration(nul),
+      declarerCards: any12,
+      bid: 23,
+      declarerPoints: 0,
+    };
     expect(evaluateGame({ ...base, declarerTricks: 0 }).won).toBe(true);
     expect(evaluateGame({ ...base, declarerTricks: 1 })).toMatchObject({ won: false, value: 23 });
   });

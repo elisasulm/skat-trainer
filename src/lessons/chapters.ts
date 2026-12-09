@@ -78,6 +78,16 @@ export const CHAPTERS: Chapter[] = [
         ],
       },
       {
+        kind: 'text',
+        title: 'Was macht das Spiel spannend?',
+        body: [
+          'Beim Reizen schätzt du ab, wie gut dein Blatt ist. Traust du dir zu, allein zu gewinnen, bietest du mit.',
+          'Beim Spielen merkst du dir, welche Karten schon gefallen sind, und arbeitest als Gegenspieler mit deinem Partner zusammen.',
+          'Jedes Spiel bringt Punkte auf die Liste. Ein Abend hat viele Spiele, und am Ende gewinnt, wer die meisten Punkte gesammelt hat.',
+          'Glück beim Kartengeben gehört dazu, aber auf Dauer gewinnt, wer gut reizt und klug spielt.',
+        ],
+      },
+      {
         kind: 'quiz',
         title: 'Kurze Frage',
         question: 'Der Alleinspieler hat am Ende genau 60 Augen. Wer hat gewonnen?',

@@ -319,7 +319,7 @@ export function commentPlay(
       case 'schmieren':
         return `${name} schmiert: ${cap(naming.nom(card))} bringt ${f.partner ?? 'dem Partner'} ${augen(pts)}, weil der Stich sicher an ${f.partner ?? 'den Partner'} geht.`;
       case 'stich-sicher':
-        return `${name} holt sich den Stich mit ${naming.dat(card)}.`;
+        return `${name} geht mit ${naming.dat(card)} in Führung.`;
       case 'stich-hoch':
         return `${name} geht mit ${naming.dat(card)} hoch, um die Augen im Stich zu holen.`;
       case 'abwerfen': {

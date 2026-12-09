@@ -62,8 +62,7 @@ export interface BiddingState {
 }
 
 export type Turn =
-  | { seat: Seat; role: 'sagen'; minimum: number }
-  | { seat: Seat; role: 'hoeren'; value: number };
+  { seat: Seat; role: 'sagen'; minimum: number } | { seat: Seat; role: 'hoeren'; value: number };
 
 export function createBidding(dealer: Seat): BiddingState {
   const p = positionsFor(dealer);

@@ -56,7 +56,14 @@ function evalFarbe(hand: readonly Card[], trump: Suit, known12?: readonly Card[]
   }
   const sp = spitzen(known12 ?? hand, type);
   const value = (sp.count + 1) * baseValue(type);
-  return { type, strength: s, threshold: THRESHOLD.farbe, playable: s >= THRESHOLD.farbe, value, reasons };
+  return {
+    type,
+    strength: s,
+    threshold: THRESHOLD.farbe,
+    playable: s >= THRESHOLD.farbe,
+    value,
+    reasons,
+  };
 }
 
 /** Beitrag einer Fehlfarbe im Farbspiel. */
@@ -109,7 +116,14 @@ function evalGrand(hand: readonly Card[], known12?: readonly Card[]): HandEvalua
   reasons.push(`${aces} Asse`);
   const sp = spitzen(known12 ?? hand, type);
   const value = (sp.count + 1) * baseValue(type);
-  return { type, strength: s, threshold: THRESHOLD.grand, playable: s >= THRESHOLD.grand, value, reasons };
+  return {
+    type,
+    strength: s,
+    threshold: THRESHOLD.grand,
+    playable: s >= THRESHOLD.grand,
+    value,
+    reasons,
+  };
 }
 
 /** Nullrang (7 = 0 … A = 7). */
@@ -139,7 +153,8 @@ function evalNull(hand: readonly Card[]): HandEvaluation {
   }
   // Eine einzelne gefährliche Karte kann man bei 10 Karten oft noch drücken.
   const strength = hand.length === 10 ? 10 - unsafe * 3 + unsafeSingletons * 2 : 10 - unsafe * 3;
-  const playable = hand.length === 10 ? unsafe === 0 || (unsafe === 1 && unsafeSingletons === 1) : unsafe === 0;
+  const playable =
+    hand.length === 10 ? unsafe === 0 || (unsafe === 1 && unsafeSingletons === 1) : unsafe === 0;
   if (unsafe === 0) reasons.push('alle Farben sicher von unten');
   return { type, strength, threshold: 9, playable, value: NULL_VALUE.null, reasons };
 }
@@ -173,7 +188,11 @@ const LEVEL_SHIFT: Record<AiLevel, number> = { anfaenger: 0.8, fortgeschritten: 
  * Ein Spiel zählt, wenn seine Stärke die Schwelle erreicht. Sehr starke Blätter
  * rechnen eine Hand-Stufe ein.
  */
-export function maxBidFor(hand: readonly Card[], level: AiLevel, style: AiStyle = NEUTRAL_STYLE): number {
+export function maxBidFor(
+  hand: readonly Card[],
+  level: AiLevel,
+  style: AiStyle = NEUTRAL_STYLE,
+): number {
   const shift = LEVEL_SHIFT[level] - style.aggression;
   let best = 0;
   for (const e of evaluateHand(hand)) {
@@ -198,13 +217,18 @@ export interface DiscardChoice {
 }
 
 /** Bewertet ein 10-Karten-Blatt plus gedrückte Karten für eine Spielart. */
-export function scoreAfterDiscard(hand10: readonly Card[], pushed: readonly Card[], type: GameType): number {
+export function scoreAfterDiscard(
+  hand10: readonly Card[],
+  pushed: readonly Card[],
+  type: GameType,
+): number {
   const twelve = [...hand10, ...pushed];
   if (type.kind === 'null') {
     const e = evalNull(hand10);
     return e.playable && e.strength >= 10 ? 20 : e.strength - 10;
   }
-  const e = type.kind === 'grand' ? evalGrand(hand10, twelve) : evalFarbe(hand10, type.trump, twelve);
+  const e =
+    type.kind === 'grand' ? evalGrand(hand10, twelve) : evalFarbe(hand10, type.trump, twelve);
   // Augen im Skat sind sicher; Trümpfe im Skat fehlen beim Spielen.
   const pushedTrumps = pushed.filter((c) => isTrump(c, type)).length;
   return e.strength - e.threshold + sumPoints(pushed) * 0.04 - pushedTrumps * 1.5;
@@ -235,7 +259,11 @@ export function chooseDiscard(
   prefer: 'wert' | 'sicher' = 'wert',
 ): DiscardChoice {
   const select = (margin: number, value: number) =>
-    prefer === 'wert' ? selectionScore(margin, value) : margin >= 0 ? 10 + margin + value * 0.01 : margin;
+    prefer === 'wert'
+      ? selectionScore(margin, value)
+      : margin >= 0
+        ? 10 + margin + value * 0.01
+        : margin;
   const types: GameType[] = [
     ...SUITS.map((trump) => ({ kind: 'farbe', trump }) as const),
     { kind: 'grand' },
@@ -251,7 +279,8 @@ export function chooseDiscard(
         const pushed = [twelve[i]!, twelve[j]!];
         const rest = twelve.filter((_, k) => k !== i && k !== j);
         const score = select(scoreAfterDiscard(rest, pushed, type), value) - (overbid ? 50 : 0);
-        if (!best || score > best.score) best = { type, discard: [pushed[0]!, pushed[1]!], score, overbid };
+        if (!best || score > best.score)
+          best = { type, discard: [pushed[0]!, pushed[1]!], score, overbid };
       }
     }
   }

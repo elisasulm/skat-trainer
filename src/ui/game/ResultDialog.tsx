@@ -14,9 +14,20 @@ interface Props {
   finished: boolean;
   onNext: () => void;
   onShowSheet: () => void;
+  /** Ausführliche Rechnung für Einsteiger (Lernmodus). */
+  explanation?: string[];
 }
 
-export function ResultDialog({ game, entry, names, deck, finished, onNext, onShowSheet }: Props) {
+export function ResultDialog({
+  game,
+  entry,
+  names,
+  deck,
+  finished,
+  onNext,
+  onShowSheet,
+  explanation,
+}: Props) {
   const r = game.result!;
   let title: string;
   let body: React.ReactNode;
@@ -89,6 +100,16 @@ export function ResultDialog({ game, entry, names, deck, finished, onNext, onSho
       <div className="dialog paper" role="dialog" aria-modal="true" aria-labelledby="result-title">
         <h2 id="result-title">{title}</h2>
         {body}
+        {explanation && explanation.length > 0 && (
+          <details className="result-explain" open>
+            <summary>So wird gerechnet</summary>
+            <ol>
+              {explanation.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ol>
+          </details>
+        )}
         <table className="score-mini">
           <tbody>
             <tr>

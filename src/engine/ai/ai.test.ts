@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { cards, cardKey, containsCard } from '../cards';
 import { declaration } from '../gameValue';
-import { applyAction, createGame, currentActor, legalActions, playerView, type GameState } from '../game';
+import {
+  applyAction,
+  createGame,
+  currentActor,
+  legalActions,
+  playerView,
+  type GameState,
+} from '../game';
 import { createRng } from '../rng';
 import { isTrump } from '../rules/order';
 import { chooseAction, type AiLevel } from './index';
@@ -18,7 +25,11 @@ function aiGame(seed: number, levels: [AiLevel, AiLevel, AiLevel], rules = NO_RU
   for (let guard = 0; s.phase !== 'ende'; guard++) {
     if (guard > 400) throw new Error('Endlosschleife');
     const seat = currentActor(s)!;
-    const action = chooseAction(playerView(s, seat), legalActions(s), { level: levels[seat], rng, samples: 15 });
+    const action = chooseAction(playerView(s, seat), legalActions(s), {
+      level: levels[seat],
+      rng,
+      samples: 15,
+    });
     s = applyAction(s, action);
   }
   return s;
@@ -46,7 +57,9 @@ describe('Blattbewertung', () => {
 
   it('ein sicheres Nullblatt wird als Null erkannt', () => {
     const hand = cards('♣7 ♣9 ♣B ♠7 ♠8 ♥7 ♥9 ♦7 ♦8 ♦9');
-    const kinds = evaluateHand(hand).filter((e) => e.playable).map((e) => e.type.kind);
+    const kinds = evaluateHand(hand)
+      .filter((e) => e.playable)
+      .map((e) => e.type.kind);
     expect(kinds).toContain('null');
   });
 });
@@ -63,7 +76,11 @@ describe('Mitzählen (Wissen eines Spielers)', () => {
       { type: 'reizen', bid: { type: 'passen', seat: 1 } },
       { type: 'reizen', bid: { type: 'passen', seat: 2 } },
       { type: 'reizen', bid: { type: 'sagen', seat: 0, value: 18 } },
-      { type: 'ansagen', seat: 0, declaration: declaration({ kind: 'farbe', trump: 'kreuz' }, { hand: true }) },
+      {
+        type: 'ansagen',
+        seat: 0,
+        declaration: declaration({ kind: 'farbe', trump: 'kreuz' }, { hand: true }),
+      },
       { type: 'karte', seat: 0, card: cards('♣A')[0]! },
       { type: 'karte', seat: 1, card: cards('♣9')[0]! },
       { type: 'karte', seat: 2, card: cards('♣7')[0]! },
@@ -99,7 +116,11 @@ describe('Spielverhalten', () => {
       { type: 'reizen', bid: { type: 'passen', seat: 2 } },
       { type: 'reizen', bid: { type: 'sagen', seat: 0, value: 18 } },
       { type: 'reizen', bid: { type: 'passen', seat: 1 } },
-      { type: 'ansagen', seat: 0, declaration: declaration({ kind: 'farbe', trump: 'herz' }, { hand: true }) },
+      {
+        type: 'ansagen',
+        seat: 0,
+        declaration: declaration({ kind: 'farbe', trump: 'herz' }, { hand: true }),
+      },
       { type: 'karte', seat: 1, card: cards('♣B')[0]! },
     ] as const) {
       s = applyAction(s, a);
@@ -126,7 +147,10 @@ describe('Spielverhalten', () => {
         s = applyAction(s, action);
       }
       if (s.phase !== 'ansage') continue;
-      const d = chooseAction(playerView(s, s.declarer!), legalActions(s), { level: 'fortgeschritten', rng });
+      const d = chooseAction(playerView(s, s.declarer!), legalActions(s), {
+        level: 'fortgeschritten',
+        rng,
+      });
       if (d.type !== 'ansagen' || d.declaration.type.kind !== 'farbe') continue;
       const type = d.declaration.type;
       const hand = s.hands[s.declarer!]!;
@@ -143,7 +167,11 @@ describe('KI hält sich immer an die Regeln', () => {
     it(`${level}: komplette Spiele laufen fehlerfrei durch`, () => {
       const n = level === 'profi' ? 6 : 60;
       for (let seed = 0; seed < n; seed++) {
-        const s = aiGame(seed, [level, level, level], { kontraRe: true, ramsch: true, bock: false });
+        const s = aiGame(seed, [level, level, level], {
+          kontraRe: true,
+          ramsch: true,
+          bock: false,
+        });
         expect(s.phase).toBe('ende');
       }
     }, 60_000);
@@ -176,7 +204,10 @@ describe('Spielstärke', () => {
   it('der Anfänger legt nie eine Karte, die er nicht hat', () => {
     const s = createGame({ dealer: 0, rules: NO_RULES, seed: 9 });
     const seat = currentActor(s)!;
-    const a = chooseAction(playerView(s, seat), legalActions(s), { level: 'anfaenger', rng: createRng(1) });
+    const a = chooseAction(playerView(s, seat), legalActions(s), {
+      level: 'anfaenger',
+      rng: createRng(1),
+    });
     if (a.type === 'karte') expect(containsCard(s.hands[seat]!, a.card)).toBe(true);
   });
 });

@@ -4,6 +4,8 @@
 import { CHAPTERS } from '../../lessons/chapters';
 import { LEARNING_GAMES, type LearningGame } from '../../lessons/learningGames';
 import type { LearnProgress } from '../../storage/db';
+import { useState } from 'react';
+import { GlossaryDialog } from '../game/GlossaryDialog';
 import { Marble } from '../table/Decor';
 
 interface Props {
@@ -16,6 +18,7 @@ interface Props {
 export function LearnScreen({ progress, onOpenChapter, onPlay, onBack }: Props) {
   const nextChapter = CHAPTERS.findIndex((c) => !progress.chapters.includes(c.id));
   const allDone = nextChapter === -1;
+  const [lexikon, setLexikon] = useState(false);
   return (
     <div className="start-screen">
       <Marble calm />
@@ -72,10 +75,15 @@ export function LearnScreen({ progress, onOpenChapter, onPlay, onBack }: Props) 
           </div>
         </section>
 
+        <button className="btn wide" onClick={() => setLexikon(true)}>
+          Lexikon: alle Begriffe und der Sinn des Spiels
+        </button>
+
         <button className="btn ghost wide" onClick={onBack}>
           Zurück zum Start
         </button>
       </div>
+      {lexikon && <GlossaryDialog onClose={() => setLexikon(false)} />}
     </div>
   );
 }

@@ -40,7 +40,9 @@ export function sampleDeal(view: PlayerView, k: Knowledge, type: GameType, rng: 
   const skatKnown = view.pushed;
   const skatNeed = skatKnown ? 0 : 2;
 
-  const unknown = k.unknown.filter((c) => !seats.some((s) => k.knownHands[s] && containsCard(k.knownHands[s]!, c)));
+  const unknown = k.unknown.filter(
+    (c) => !seats.some((s) => k.knownHands[s] && containsCard(k.knownHands[s]!, c)),
+  );
 
   for (let attempt = 0; attempt < 40; attempt++) {
     const result = tryAssign(unknown, seats, needs, skatNeed, k, type, rng, attempt < 30);

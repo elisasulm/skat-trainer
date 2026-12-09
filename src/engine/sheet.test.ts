@@ -3,7 +3,11 @@ import { declaration } from './gameValue';
 import type { NormalResult } from './scoring';
 import { createSheet, dealerFor, isFinished, recordGame, sheetStats, totals } from './sheet';
 
-const won = (declarer: 0 | 1 | 2, value: number, extra: Partial<NormalResult> = {}): NormalResult => ({
+const won = (
+  declarer: 0 | 1 | 2,
+  value: number,
+  extra: Partial<NormalResult> = {},
+): NormalResult => ({
   kind: 'normal',
   declarer,
   declaration: declaration({ kind: 'farbe', trump: 'kreuz' }),
@@ -47,7 +51,9 @@ describe('Spielliste', () => {
     let sheet = createSheet({ kontraRe: false, ramsch: false, bock: false }, 3);
     for (let i = 0; i < 3; i++) sheet = recordGame(sheet, won(0, 24), i);
     expect(isFinished(sheet)).toBe(true);
-    expect(isFinished(createSheet({ kontraRe: false, ramsch: false, bock: false }, null))).toBe(false);
+    expect(isFinished(createSheet({ kontraRe: false, ramsch: false, bock: false }, null))).toBe(
+      false,
+    );
   });
 
   it('Bock: Auslöser startet eine Runde von drei doppelt gewerteten Spielen', () => {

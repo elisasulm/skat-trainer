@@ -8,13 +8,7 @@
  * Alle Funktionen sind rein: `applyAction` liefert einen neuen Zustand und wirft
  * einen Fehler bei jeder regelwidrigen Aktion. UI, KI und Analyse nutzen denselben Code.
  */
-import {
-  ALL_CARDS,
-  containsCard,
-  removeCard,
-  sameCard,
-  sumPoints,
-} from './cards';
+import { ALL_CARDS, containsCard, removeCard, sameCard, sumPoints } from './cards';
 import {
   applyBid,
   createBidding,
@@ -195,7 +189,8 @@ export function applyAction(s: GameState, a: GameAction): GameState {
     }
 
     case 'ansagen': {
-      if (s.phase !== 'handfrage' && s.phase !== 'ansage') throw new Error('Jetzt wird nicht angesagt');
+      if (s.phase !== 'handfrage' && s.phase !== 'ansage')
+        throw new Error('Jetzt wird nicht angesagt');
       assertActor(s, a.seat);
       const d = a.declaration;
       if (s.phase === 'handfrage' && !d.hand) throw new Error('Ohne Skataufnahme nur Handspiel');
@@ -349,13 +344,16 @@ export function legalActions(s: GameState): GameAction[] {
     case 'handfrage':
       return [
         { type: 'skatAufnehmen', seat },
-        ...legalDeclarations(s).map((declaration) => ({ type: 'ansagen', seat, declaration }) as const),
+        ...legalDeclarations(s).map(
+          (declaration) => ({ type: 'ansagen', seat, declaration }) as const,
+        ),
       ];
     case 'druecken': {
       const h = s.hands[seat]!;
       const out: GameAction[] = [];
       for (let i = 0; i < h.length; i++)
-        for (let j = i + 1; j < h.length; j++) out.push({ type: 'druecken', seat, cards: [h[i]!, h[j]!] });
+        for (let j = i + 1; j < h.length; j++)
+          out.push({ type: 'druecken', seat, cards: [h[i]!, h[j]!] });
       return out;
     }
     case 'ansage':

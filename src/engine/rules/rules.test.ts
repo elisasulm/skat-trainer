@@ -12,7 +12,17 @@ const nullGame: GameType = { kind: 'null' };
 describe('Trumpf', () => {
   it('Farbspiel: alle Buben und die Trumpffarbe sind Trumpf (11 Trümpfe)', () => {
     expect(trumpOrder(herz).map(cardKey)).toEqual([
-      '♣B', '♠B', '♥B', '♦B', '♥A', '♥10', '♥K', '♥D', '♥9', '♥8', '♥7',
+      '♣B',
+      '♠B',
+      '♥B',
+      '♦B',
+      '♥A',
+      '♥10',
+      '♥K',
+      '♥D',
+      '♥9',
+      '♥8',
+      '♥7',
     ]);
     expect(isTrump(parseCard('♦B'), herz)).toBe(true);
     expect(isTrump(parseCard('♥7'), herz)).toBe(true);

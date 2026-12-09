@@ -11,9 +11,27 @@ export type EffectiveSuit = Suit | 'trumpf';
 
 const JACK_SUIT_ORDER: readonly Suit[] = ['kreuz', 'pik', 'herz', 'karo'];
 /** Rang innerhalb einer Farbe im Farb-/Grandspiel (höher = stärker). */
-const NORMAL_STRENGTH: Record<Rank, number> = { '7': 0, '8': 1, '9': 2, D: 3, K: 4, '10': 5, A: 6, B: 7 };
+const NORMAL_STRENGTH: Record<Rank, number> = {
+  '7': 0,
+  '8': 1,
+  '9': 2,
+  D: 3,
+  K: 4,
+  '10': 5,
+  A: 6,
+  B: 7,
+};
 /** Rang innerhalb einer Farbe im Nullspiel. */
-const NULL_STRENGTH: Record<Rank, number> = { '7': 0, '8': 1, '9': 2, '10': 3, B: 4, D: 5, K: 6, A: 7 };
+const NULL_STRENGTH: Record<Rank, number> = {
+  '7': 0,
+  '8': 1,
+  '9': 2,
+  '10': 3,
+  B: 4,
+  D: 5,
+  K: 6,
+  A: 7,
+};
 const TRUMP_SUIT_RANKS: readonly Rank[] = ['A', '10', 'K', 'D', '9', '8', '7'];
 
 export function isTrump(card: Card, type: GameType): boolean {
@@ -49,6 +67,8 @@ export function trumpOrder(type: GameType): Card[] {
 /** Karten einer Fehlfarbe in Rangfolge (höchste zuerst), ohne Buben außer im Null. */
 export function suitOrder(suit: Suit, type: GameType): Card[] {
   const ranks: Rank[] =
-    type.kind === 'null' ? ['A', 'K', 'D', 'B', '10', '9', '8', '7'] : ['A', '10', 'K', 'D', '9', '8', '7'];
+    type.kind === 'null'
+      ? ['A', 'K', 'D', 'B', '10', '9', '8', '7']
+      : ['A', '10', 'K', 'D', '9', '8', '7'];
   return ranks.map((rank) => ({ suit, rank }));
 }

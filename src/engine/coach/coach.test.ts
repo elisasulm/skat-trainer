@@ -233,8 +233,10 @@ describe('Verlauf im Lernmodus', () => {
 
   it('kommentiert Mitspieler und meldet Abweichungen vom Tipp', () => {
     const log = buildLog(start, actions, NAMES, FRENCH_NAMING, 'alles');
-    expect(log[0]).toMatchObject({ kind: 'eigene', followedTip: false });
-    expect(log[0]!.kind === 'eigene' && log[0]!.text).toMatch(/^Du passt\. Der Tipp war: Sag 18/);
+    expect(log[0]).toMatchObject({ kind: 'phase' });
+    const own = log.find((e) => e.kind === 'eigene')!;
+    expect(own).toMatchObject({ kind: 'eigene', followedTip: false });
+    expect(own.kind === 'eigene' && own.text).toMatch(/^Du passt\. Der Tipp war: Sag 18/);
     expect(log.filter((e) => e.kind === 'kommentar')).toHaveLength(2);
   });
 

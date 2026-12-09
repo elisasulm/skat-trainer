@@ -8,6 +8,7 @@ import { declarationName } from '../explain';
 import {
   applyAction,
   createGame,
+  gameTypeOf,
   legalActions,
   playerView,
   type CreateGameOptions,
@@ -17,7 +18,7 @@ import {
 } from '../game';
 import type { Card, Seat } from '../types';
 import type { Naming } from './naming';
-import { trickSummary } from './play';
+import { gameStartText, phaseText, trickExplanation } from './narrate';
 import { commentAction, tipFor } from './tips';
 import type { Names } from './types';
 
@@ -27,6 +28,8 @@ export type CoachMode = 'alles' | 'tipps' | 'aus';
 export type LogEntry =
   | { index: number; kind: 'kommentar'; seat: Seat; text: string }
   | { index: number; kind: 'stich'; text: string; mine: boolean }
+  /** Was in der neuen Spielphase passiert (Index -1: Spielbeginn). */
+  | { index: number; kind: 'phase'; text: string }
   /** Deine Entscheidung (Reizen, Skat, Ansage …), wie empfohlen oder davon abweichend. */
   | { index: number; kind: 'eigene'; text: string; followedTip: boolean }
   /** Deine Karte: wird asynchron bewertet (Simulation), daher nur die Anfrage. */
@@ -77,6 +80,7 @@ export function buildLog(
   if (mode === 'aus') return [];
   const log: LogEntry[] = [];
   let s = createGame(start);
+  if (mode === 'alles') log.push({ index: -1, kind: 'phase', text: gameStartText(s, names) });
   actions.forEach((a, index) => {
     const seat = actionSeat(a);
     if (seat === 0) {
@@ -103,12 +107,20 @@ export function buildLog(
     } else if (mode === 'alles') {
       log.push({ index, kind: 'kommentar', seat, text: commentAction(s, a, names, naming) });
     }
-    const before = s.tricks.length;
+    const prev = s;
     s = applyAction(s, a);
-    if (mode === 'alles' && s.tricks.length > before) {
+    if (mode !== 'alles') return;
+    if (s.tricks.length > prev.tricks.length) {
       const t = s.tricks.at(-1)!;
-      log.push({ index, kind: 'stich', text: trickSummary(t, names), mine: t.winner === 0 });
+      log.push({
+        index,
+        kind: 'stich',
+        text: trickExplanation(t, gameTypeOf(s)!, names, naming),
+        mine: t.winner === 0,
+      });
     }
+    const phase = phaseText(prev, s, names, naming);
+    if (phase) log.push({ index, kind: 'phase', text: phase });
   });
   return log;
 }

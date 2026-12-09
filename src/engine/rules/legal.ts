@@ -7,7 +7,11 @@ import { effectiveSuit } from './order';
  * Wer die angespielte (effektive) Farbe hat, muss sie bedienen;
  * sonst darf er jede Karte legen.
  */
-export function legalCards(hand: readonly Card[], trickSoFar: readonly Card[], type: GameType): Card[] {
+export function legalCards(
+  hand: readonly Card[],
+  trickSoFar: readonly Card[],
+  type: GameType,
+): Card[] {
   const lead = trickSoFar[0];
   if (!lead) return [...hand];
   const suit = effectiveSuit(lead, type);
