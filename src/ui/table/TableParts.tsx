@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { cardKey, containsCard, sameCard } from '../../engine/cards';
 import { positionsFor } from '../../engine/bidding';
-import { effectiveSuit, strength } from '../../engine/rules/order';
+import { effectiveSuit, isTrump, strength } from '../../engine/rules/order';
 import type { BidAction } from '../../engine/bidding';
 import type { Card, GameType, Seat, Trick } from '../../engine/types';
 import { CardBack, CardFace } from '../cards/Card';
@@ -114,6 +114,8 @@ interface HandProps {
   fresh?: readonly Card[];
   /** Vom Trainer empfohlene Karten (leuchten). */
   hint?: readonly Card[];
+  /** Trümpfe mit einem kleinen „T“ markieren (Lernhilfe). */
+  markTrumps?: boolean;
   onPick?: (c: Card) => void;
 }
 
@@ -125,6 +127,7 @@ export function Hand({
   selected = [],
   fresh = [],
   hint = [],
+  markTrumps = false,
   onPick,
 }: HandProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
@@ -141,6 +144,7 @@ export function Hand({
           const isSel = selected.some((s) => sameCard(s, c));
           const isFresh = fresh.some((s) => sameCard(s, c));
           const isHint = hint.some((s) => sameCard(s, c));
+          const trump = markTrumps && type !== undefined && isTrump(c, type);
           const mid = (n - 1) / 2;
           const tilt = (i - mid) * (n > 10 ? 1.1 : 1.5);
           const lift = Math.abs(i - mid) ** 2 * 0.45 - mid * mid * 0.45; // Bogen nach oben, Randkarten bleiben sichtbar
@@ -148,7 +152,7 @@ export function Hand({
             <button
               key={cardKey(c)}
               type="button"
-              className={`hand-card ${canPlay ? 'can-play' : ''} ${playable && !canPlay ? 'dimmed' : ''} ${isSel ? 'selected' : ''} ${isFresh ? 'fresh' : ''} ${isHint ? 'hinted' : ''}`}
+              className={`hand-card ${canPlay ? 'can-play' : ''} ${playable && !canPlay ? 'dimmed' : ''} ${isSel ? 'selected' : ''} ${isFresh ? 'fresh' : ''} ${isHint ? 'hinted' : ''} ${trump ? 'trump' : ''}`}
               style={{
                 left: i * step,
                 width: cardW,
@@ -159,6 +163,7 @@ export function Hand({
               onClick={() => onPick?.(c)}
             >
               <CardFace card={c} deck={deck} className="card" />
+              {trump && <span className="sr-only">, Trumpf</span>}
             </button>
           );
         })}

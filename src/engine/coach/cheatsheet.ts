@@ -3,10 +3,12 @@
  * (und damit die Reizgrenze) wird. Alles aus den Konstanten der Engine abgeleitet,
  * damit Erklärung und Regeln nie auseinanderlaufen.
  */
-import type { Rank, Suit } from '../types';
+import type { Card, GameType, Rank, Suit } from '../types';
 import { BASE_VALUE, NULL_VALUE } from '../gameValue';
 import { REIZWERTE } from '../bidding';
-import { cardPoints } from '../cards';
+import { SUITS, cardPoints } from '../cards';
+import { isTrump, suitOrder, trumpOrder } from '../rules/order';
+import type { Naming } from './naming';
 
 /** Kartenwerte (Augen) von hoch nach niedrig. */
 export const CARD_VALUE_ROWS: readonly { rank: Rank; points: number }[] = (
@@ -119,4 +121,35 @@ export function reizwertRows(): ReizwertRow[] {
 /** Der höchste Reizwert, den ein Spiel mit diesem Wert noch hält. */
 export function highestBidFor(value: number): number | undefined {
   return [...REIZWERTE].reverse().find((v) => v <= value);
+}
+
+/** Welche Spielart der Spickzettel bei der Trumpf-Übersicht zeigt. */
+export type TrumpView = CalcGame | 'null';
+
+export function gameTypeFor(view: TrumpView): GameType {
+  if (view === 'null') return { kind: 'null' };
+  if (view === 'grand') return { kind: 'grand' };
+  return { kind: 'farbe', trump: view };
+}
+
+/** Trümpfe und Fehlfarben einer Spielart, jeweils von hoch nach niedrig. */
+export function trumpOverview(type: GameType): {
+  trumps: Card[];
+  suits: { suit: Suit; cards: Card[] }[];
+} {
+  const suits = SUITS.filter((s) => !(type.kind === 'farbe' && type.trump === s)).map((suit) => ({
+    suit,
+    cards: suitOrder(suit, type),
+  }));
+  return { trumps: trumpOrder(type), suits };
+}
+
+/** Ein Satz, was in diesem Spiel Trumpf ist und wie viele davon in der Hand sind. */
+export function trumpLegend(type: GameType, hand: readonly Card[], naming: Naming): string {
+  if (type.kind === 'null') return 'Im Nullspiel gibt es keinen Trumpf.';
+  const n = hand.filter((c) => isTrump(c, type)).length;
+  const count =
+    n === 0 ? 'Du hast keinen davon.' : n === 1 ? 'Du hast einen davon.' : `Du hast ${n} davon.`;
+  if (type.kind === 'grand') return `Trumpf sind nur die vier ${naming.jacks}. ${count}`;
+  return `Trumpf sind die vier ${naming.jacks} und alle ${naming.suit(type.trump)}-Karten, zusammen 11. ${count}`;
 }

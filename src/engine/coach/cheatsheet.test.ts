@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_VALUE_ROWS, calcValue, highestBidFor, reizwertRows } from './cheatsheet';
+import {
+  CARD_VALUE_ROWS,
+  calcValue,
+  gameTypeFor,
+  highestBidFor,
+  reizwertRows,
+  trumpLegend,
+  trumpOverview,
+} from './cheatsheet';
+import { FRENCH_NAMING } from './naming';
 import { REIZWERTE } from '../bidding';
 
 const base = {
@@ -45,5 +54,35 @@ describe('Spickzettel', () => {
   it('findet die Reizgrenze', () => {
     expect(highestBidFor(36)).toBe(36);
     expect(highestBidFor(26)).toBe(24);
+  });
+});
+
+describe('Trumpf-Übersicht', () => {
+  it('Kreuz: 11 Trümpfe, drei Fehlfarben', () => {
+    const o = trumpOverview(gameTypeFor('kreuz'));
+    expect(o.trumps).toHaveLength(11);
+    expect(o.trumps[0]).toEqual({ suit: 'kreuz', rank: 'B' });
+    expect(o.suits.map((s) => s.suit)).toEqual(['pik', 'herz', 'karo']);
+    expect(o.suits[0]!.cards).toHaveLength(7);
+  });
+  it('Grand: nur Buben, Null: keine Trümpfe und Buben in der Farbe', () => {
+    expect(trumpOverview(gameTypeFor('grand')).trumps).toHaveLength(4);
+    const n = trumpOverview(gameTypeFor('null'));
+    expect(n.trumps).toHaveLength(0);
+    expect(n.suits[0]!.cards.map((c) => c.rank)).toEqual(['A', 'K', 'D', 'B', '10', '9', '8', '7']);
+  });
+  it('Legende zählt die eigenen Trümpfe', () => {
+    const hand = [
+      { suit: 'kreuz', rank: 'B' },
+      { suit: 'herz', rank: 'A' },
+      { suit: 'herz', rank: '7' },
+      { suit: 'pik', rank: 'A' },
+    ] as const;
+    expect(trumpLegend({ kind: 'farbe', trump: 'herz' }, hand, FRENCH_NAMING)).toBe(
+      'Trumpf sind die vier Buben und alle Herz-Karten, zusammen 11. Du hast 3 davon.',
+    );
+    expect(trumpLegend({ kind: 'grand' }, hand, FRENCH_NAMING)).toBe(
+      'Trumpf sind nur die vier Buben. Du hast einen davon.',
+    );
   });
 });

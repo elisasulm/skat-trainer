@@ -1515,3 +1515,71 @@ h3 {
 .cheat-bids td:last-child {
   font-size: 0.92rem;
 }
+.cheatsheet h4 {
+  margin: 10px 0 4px;
+  font-size: 0.95rem;
+}
+.cheat-views {
+  justify-content: flex-start;
+}
+.cheat-cards.trumps .card-mini {
+  filter: drop-shadow(0 0 2px var(--tip)) drop-shadow(0 0 4px var(--tip));
+}
+.cheatsheet .cheat-cards .card-mini {
+  width: 30px;
+}
+.cheat-suit-row {
+  margin: 6px 0;
+}
+.cheat-suit-name {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* Trumpf-Markierung in der eigenen Hand */
+.hand-card.trump::after {
+  content: 'T';
+  position: absolute;
+  left: 3px;
+  top: 42%;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tip);
+  color: #2a2116;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.trump-legend {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.trump-legend .trump-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--tip);
+  color: #2a2116;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

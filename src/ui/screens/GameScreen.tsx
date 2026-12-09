@@ -6,7 +6,7 @@ import { currentActor, gameTypeOf, type GameAction } from '../../engine/game';
 import { totals } from '../../engine/sheet';
 import type { Card, Seat } from '../../engine/types';
 import { ActionPanel } from '../game/ActionPanel';
-import { resultExplanation } from '../../engine/coach';
+import { resultExplanation, trumpLegend } from '../../engine/coach';
 import { CoachPanel } from '../game/CoachPanel';
 import { useCoach } from '../game/useCoach';
 import { ResultDialog } from '../game/ResultDialog';
@@ -36,6 +36,11 @@ export function GameScreen({ g, settings, onMenu }: Props) {
   ];
   const actor = currentActor(game);
   const coach = useCoach(g, settings);
+  // Lernhilfe: Trümpfe in der eigenen Hand markieren, sobald das Spiel feststeht.
+  const markTrumps =
+    coach.mode !== 'aus' &&
+    type !== undefined &&
+    (game.phase === 'spiel' || game.phase === 'kontra');
   const hint =
     coach.tip && (game.phase === 'spiel' || game.phase === 'druecken')
       ? coach.tip.cards
@@ -208,10 +213,19 @@ export function GameScreen({ g, settings, onMenu }: Props) {
           selected={selected}
           clearSelection={() => setSelected([])}
         />
+        {markTrumps && type && (
+          <p className="trump-legend">
+            <span className="trump-dot" aria-hidden="true">
+              T
+            </span>
+            {trumpLegend(type, game.hands[0]!, coach.naming)}
+          </p>
+        )}
         <Hand
           cards={game.hands[0]!}
           deck={deck}
           type={type}
+          markTrumps={markTrumps}
           playable={playable}
           selected={selected}
           fresh={fresh}

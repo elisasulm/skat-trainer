@@ -13,27 +13,17 @@ import {
   reizwertRows,
   type CalcGame,
   type CalcInput,
+  FRENCH_NAMING,
+  GERMAN_NAMING,
+  gameTypeFor,
+  trumpOverview,
+  type TrumpView,
 } from '../../engine/coach';
 import { BASE_VALUE } from '../../engine/gameValue';
-import type { Card } from '../../engine/types';
 import { CardFace, rankName } from '../cards/Card';
-import type { DeckStyle } from '../cards/suits';
+import { SUIT_NAME, type DeckStyle } from '../cards/suits';
 
 const GAMES: readonly CalcGame[] = ['karo', 'herz', 'pik', 'kreuz', 'grand'];
-
-const KREUZ_TRUMPS: readonly Card[] = [
-  { suit: 'kreuz', rank: 'B' },
-  { suit: 'pik', rank: 'B' },
-  { suit: 'herz', rank: 'B' },
-  { suit: 'karo', rank: 'B' },
-  { suit: 'kreuz', rank: 'A' },
-  { suit: 'kreuz', rank: '10' },
-  { suit: 'kreuz', rank: 'K' },
-  { suit: 'kreuz', rank: 'D' },
-  { suit: 'kreuz', rank: '9' },
-  { suit: 'kreuz', rank: '8' },
-  { suit: 'kreuz', rank: '7' },
-];
 
 const START: CalcInput = {
   game: 'kreuz',
@@ -127,24 +117,7 @@ export function CheatSheet({ onClose, deck = 'franz' }: { onClose: () => void; d
           </p>
         </section>
 
-        <section>
-          <h3>2. Die Reihenfolge der Trümpfe</h3>
-          <p>
-            Die vier Buben sind immer die höchsten Trümpfe. Danach kommt die Trumpffarbe. Beispiel
-            Kreuz als Trumpf, von hoch nach niedrig:
-          </p>
-          <div className="cheat-cards">
-            {KREUZ_TRUMPS.map((c, n) => (
-              <span key={n} className="cheat-trump">
-                <CardFace card={c} deck={deck} className="card-mini" />
-                <small>{n + 1}</small>
-              </span>
-            ))}
-          </div>
-          <p className="muted small">
-            Im Grand sind nur die vier Buben Trumpf. Im Null gibt es keinen Trumpf.
-          </p>
-        </section>
+        <TrumpSection deck={deck} />
 
         <section>
           <h3>3. Grundwerte der Spielarten</h3>
@@ -175,10 +148,10 @@ export function CheatSheet({ onClose, deck = 'franz' }: { onClose: () => void; d
               Karten? Das gibt den Grundwert (Kreuz 12, Pik 11, Herz 10, Karo 9, Grand 24).
             </li>
             <li>
-              <strong>Spitzen zählen:</strong> Geh die Trumpf-Reihe von oben durch (Bild oben). Hast
-              du den Kreuz-Buben, spielst du <em>mit</em>: zähle, wie viele Trümpfe du ohne Lücke
-              von oben hast. Fehlt der Kreuz-Bube, spielst du <em>ohne</em>: zähle, wie viele von
-              oben fehlen, bis dein erster Trumpf kommt.
+              <strong>Spitzen zählen:</strong> Geh die Trumpf-Reihe von oben durch (Abschnitt 2).
+              Hast du den Kreuz-Buben, spielst du <em>mit</em>: zähle, wie viele Trümpfe du ohne
+              Lücke von oben hast. Fehlt der Kreuz-Bube, spielst du <em>ohne</em>: zähle, wie viele
+              von oben fehlen, bis dein erster Trumpf kommt.
             </li>
             <li>
               <strong>+1 für das Spiel.</strong> Diese Stufe gibt es immer.
@@ -356,4 +329,89 @@ function turnOff(i: CalcInput, key: Flag): CalcInput {
   const out = { ...i, [key]: false };
   for (const k of needs[key]) out[k] = false;
   return out;
+}
+
+const TRUMP_VIEWS: readonly TrumpView[] = ['kreuz', 'pik', 'herz', 'karo', 'grand', 'null'];
+
+/** Welche Karten in welcher Spielart Trumpf sind, zum Durchklicken. */
+function TrumpSection({ deck }: { deck: DeckStyle }) {
+  const [view, setView] = useState<TrumpView>('kreuz');
+  const naming = deck === 'deutsch' ? GERMAN_NAMING : FRENCH_NAMING;
+  const type = gameTypeFor(view);
+  const { trumps, suits } = trumpOverview(type);
+  const label = (v: TrumpView) =>
+    v === 'grand' ? 'Grand' : v === 'null' ? 'Null' : SUIT_NAME[deck][v];
+  return (
+    <section>
+      <h3>2. Welche Karten sind Trumpf?</h3>
+      <p>
+        Trumpf sticht jede andere Farbe. Welche Karten Trumpf sind, hängt vom Spiel ab, das der
+        Alleinspieler ansagt. Tipp auf eine Spielart:
+      </p>
+      <div className="chips small cheat-views">
+        {TRUMP_VIEWS.map((v) => (
+          <button
+            key={v}
+            className={'chip' + (view === v ? ' active' : '')}
+            aria-pressed={view === v}
+            onClick={() => setView(v)}
+          >
+            {label(v)}
+          </button>
+        ))}
+      </div>
+      <p className="cheat-trump-text">
+        {view === 'null' ? (
+          <>
+            Im <strong>Nullspiel</strong> gibt es <strong>keinen Trumpf</strong>. Die {naming.jacks}{' '}
+            gehören zu ihrer Farbe, und die Zehn steht zwischen {naming.jacks.replace(/n$/, '')} und
+            Neun.
+          </>
+        ) : view === 'grand' ? (
+          <>
+            Im <strong>Grand</strong> sind <strong>nur die vier {naming.jacks}</strong> Trumpf. Alle
+            anderen Karten sind Fehlfarben.
+          </>
+        ) : (
+          <>
+            Bei <strong>{label(view)}</strong> sind <strong>11 Karten Trumpf</strong>: die vier{' '}
+            {naming.jacks} (immer die höchsten) und danach die sieben {label(view)}-Karten. Die
+            anderen drei Farben heißen Fehlfarben.
+          </>
+        )}
+      </p>
+      {trumps.length > 0 && (
+        <>
+          <h4>Trümpfe, von hoch nach niedrig</h4>
+          <div className="cheat-cards trumps">
+            {trumps.map((c, n) => (
+              <span key={n} className="cheat-trump">
+                <CardFace card={c} deck={deck} className="card-mini" />
+                <small>{n + 1}</small>
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      <h4>
+        {view === 'null' ? 'Reihenfolge in jeder Farbe' : 'Fehlfarben, von hoch nach niedrig'}
+      </h4>
+      {suits.map(({ suit, cards }) => (
+        <div key={suit} className="cheat-suit-row">
+          <span className="cheat-suit-name">{SUIT_NAME[deck][suit]}</span>
+          <div className="cheat-cards">
+            {cards.map((c, n) => (
+              <CardFace key={n} card={c} deck={deck} className="card-mini" />
+            ))}
+          </div>
+        </div>
+      ))}
+      {view !== 'null' && (
+        <p className="muted small">
+          Die Reihenfolge der {naming.jacks} ist immer gleich: {SUIT_NAME[deck].kreuz},{' '}
+          {SUIT_NAME[deck].pik}, {SUIT_NAME[deck].herz}, {SUIT_NAME[deck].karo}.
+        </p>
+      )}
+    </section>
+  );
 }
